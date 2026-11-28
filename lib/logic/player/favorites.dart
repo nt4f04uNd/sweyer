@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:android_content_provider/android_content_provider.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
 @visibleForTesting
