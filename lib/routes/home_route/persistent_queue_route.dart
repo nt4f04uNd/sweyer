@@ -354,9 +354,6 @@ class _PersistentQueueRouteState extends State<PersistentQueueRoute> with Select
   }
 
   void _handleReorder(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
     setState(() {
       final song = songs.removeAt(oldIndex);
       songs.insert(newIndex, song);
@@ -695,7 +692,7 @@ class _PersistentQueueRouteState extends State<PersistentQueueRoute> with Select
                             list: songs,
                             selectionController: selectionController,
                             reorderingEnabled: editing,
-                            onReorder: _handleReorder,
+                            onReorderItem: _handleReorder,
                             currentTest: (index) {
                               final song = songs[index];
                               return ContentUtils.originIsCurrent(queue) &&
