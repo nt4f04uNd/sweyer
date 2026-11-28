@@ -6,7 +6,7 @@ export 'list_header.dart';
 export 'persistent_queue_tile.dart';
 export 'song_tile.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 import 'package:sweyer/sweyer.dart';
 

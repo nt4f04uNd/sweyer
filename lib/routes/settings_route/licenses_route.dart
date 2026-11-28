@@ -15,7 +15,7 @@ import 'dart:io' show Platform;
 
 import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide Flow;
+import 'package:material_ui/material_ui.dart' hide Flow;
 import 'package:flutter/scheduler.dart';
 
 import 'package:sweyer/sweyer.dart';

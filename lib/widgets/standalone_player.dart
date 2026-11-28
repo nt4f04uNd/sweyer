@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:just_audio/just_audio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
 // I was just playing around with UI and saved this file for future use.

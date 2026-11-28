@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart' hide showBottomSheet, showGeneralDialog, showModalBottomSheet;
+import 'package:material_ui/material_ui.dart' hide showBottomSheet, showGeneralDialog, showModalBottomSheet;
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:collection/collection.dart';
 
