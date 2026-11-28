@@ -12,7 +12,8 @@ part of 'material_app_switches_state.dart';
 T _$identity<T>(T value) => value;
 
 final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
+);
 
 /// @nodoc
 mixin _$MaterialAppSwitchesState {
@@ -27,8 +28,9 @@ mixin _$MaterialAppSwitchesState {
 /// @nodoc
 abstract class $MaterialAppSwitchesStateCopyWith<$Res> {
   factory $MaterialAppSwitchesStateCopyWith(
-          MaterialAppSwitchesState value, $Res Function(MaterialAppSwitchesState) then) =
-      _$MaterialAppSwitchesStateCopyWithImpl<$Res, MaterialAppSwitchesState>;
+    MaterialAppSwitchesState value,
+    $Res Function(MaterialAppSwitchesState) then,
+  ) = _$MaterialAppSwitchesStateCopyWithImpl<$Res, MaterialAppSwitchesState>;
   @useResult
   $Res call({bool showPerformanceOverlay, bool checkerboardRasterCacheImages, bool showSemanticsDebugger});
 }
@@ -50,28 +52,31 @@ class _$MaterialAppSwitchesStateCopyWithImpl<$Res, $Val extends MaterialAppSwitc
     Object? checkerboardRasterCacheImages = null,
     Object? showSemanticsDebugger = null,
   }) {
-    return _then(_value.copyWith(
-      showPerformanceOverlay: null == showPerformanceOverlay
-          ? _value.showPerformanceOverlay
-          : showPerformanceOverlay // ignore: cast_nullable_to_non_nullable
-              as bool,
-      checkerboardRasterCacheImages: null == checkerboardRasterCacheImages
-          ? _value.checkerboardRasterCacheImages
-          : checkerboardRasterCacheImages // ignore: cast_nullable_to_non_nullable
-              as bool,
-      showSemanticsDebugger: null == showSemanticsDebugger
-          ? _value.showSemanticsDebugger
-          : showSemanticsDebugger // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ) as $Val);
+    return _then(
+      _value.copyWith(
+        showPerformanceOverlay: null == showPerformanceOverlay
+            ? _value.showPerformanceOverlay
+            : showPerformanceOverlay // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        checkerboardRasterCacheImages: null == checkerboardRasterCacheImages
+            ? _value.checkerboardRasterCacheImages
+            : checkerboardRasterCacheImages // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        showSemanticsDebugger: null == showSemanticsDebugger
+            ? _value.showSemanticsDebugger
+            : showSemanticsDebugger // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ) as $Val,
+    );
   }
 }
 
 /// @nodoc
 abstract class _$$MaterialAppSwitchesStateImplCopyWith<$Res> implements $MaterialAppSwitchesStateCopyWith<$Res> {
   factory _$$MaterialAppSwitchesStateImplCopyWith(
-          _$MaterialAppSwitchesStateImpl value, $Res Function(_$MaterialAppSwitchesStateImpl) then) =
-      __$$MaterialAppSwitchesStateImplCopyWithImpl<$Res>;
+    _$MaterialAppSwitchesStateImpl value,
+    $Res Function(_$MaterialAppSwitchesStateImpl) then,
+  ) = __$$MaterialAppSwitchesStateImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({bool showPerformanceOverlay, bool checkerboardRasterCacheImages, bool showSemanticsDebugger});
@@ -82,8 +87,9 @@ class __$$MaterialAppSwitchesStateImplCopyWithImpl<$Res>
     extends _$MaterialAppSwitchesStateCopyWithImpl<$Res, _$MaterialAppSwitchesStateImpl>
     implements _$$MaterialAppSwitchesStateImplCopyWith<$Res> {
   __$$MaterialAppSwitchesStateImplCopyWithImpl(
-      _$MaterialAppSwitchesStateImpl _value, $Res Function(_$MaterialAppSwitchesStateImpl) _then)
-      : super(_value, _then);
+    _$MaterialAppSwitchesStateImpl _value,
+    $Res Function(_$MaterialAppSwitchesStateImpl) _then,
+  ) : super(_value, _then);
 
   @pragma('vm:prefer-inline')
   @override
@@ -92,30 +98,33 @@ class __$$MaterialAppSwitchesStateImplCopyWithImpl<$Res>
     Object? checkerboardRasterCacheImages = null,
     Object? showSemanticsDebugger = null,
   }) {
-    return _then(_$MaterialAppSwitchesStateImpl(
-      showPerformanceOverlay: null == showPerformanceOverlay
-          ? _value.showPerformanceOverlay
-          : showPerformanceOverlay // ignore: cast_nullable_to_non_nullable
-              as bool,
-      checkerboardRasterCacheImages: null == checkerboardRasterCacheImages
-          ? _value.checkerboardRasterCacheImages
-          : checkerboardRasterCacheImages // ignore: cast_nullable_to_non_nullable
-              as bool,
-      showSemanticsDebugger: null == showSemanticsDebugger
-          ? _value.showSemanticsDebugger
-          : showSemanticsDebugger // ignore: cast_nullable_to_non_nullable
-              as bool,
-    ));
+    return _then(
+      _$MaterialAppSwitchesStateImpl(
+        showPerformanceOverlay: null == showPerformanceOverlay
+            ? _value.showPerformanceOverlay
+            : showPerformanceOverlay // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        checkerboardRasterCacheImages: null == checkerboardRasterCacheImages
+            ? _value.checkerboardRasterCacheImages
+            : checkerboardRasterCacheImages // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        showSemanticsDebugger: null == showSemanticsDebugger
+            ? _value.showSemanticsDebugger
+            : showSemanticsDebugger // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
   }
 }
 
 /// @nodoc
 
 class _$MaterialAppSwitchesStateImpl implements _MaterialAppSwitchesState {
-  const _$MaterialAppSwitchesStateImpl(
-      {this.showPerformanceOverlay = false,
-      this.checkerboardRasterCacheImages = false,
-      this.showSemanticsDebugger = false});
+  const _$MaterialAppSwitchesStateImpl({
+    this.showPerformanceOverlay = false,
+    this.checkerboardRasterCacheImages = false,
+    this.showSemanticsDebugger = false,
+  });
 
   @override
   @JsonKey()
@@ -157,10 +166,11 @@ class _$MaterialAppSwitchesStateImpl implements _MaterialAppSwitchesState {
 }
 
 abstract class _MaterialAppSwitchesState implements MaterialAppSwitchesState {
-  const factory _MaterialAppSwitchesState(
-      {final bool showPerformanceOverlay,
-      final bool checkerboardRasterCacheImages,
-      final bool showSemanticsDebugger}) = _$MaterialAppSwitchesStateImpl;
+  const factory _MaterialAppSwitchesState({
+    bool showPerformanceOverlay,
+    bool checkerboardRasterCacheImages,
+    bool showSemanticsDebugger,
+  }) = _$MaterialAppSwitchesStateImpl;
 
   @override
   bool get showPerformanceOverlay;
