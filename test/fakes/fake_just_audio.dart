@@ -382,18 +382,3 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 }
 
 final byteRangeData = List.generate(200, (i) => i);
-
-class TestStreamAudioSource extends StreamAudioSource {
-  TestStreamAudioSource({super.tag});
-
-  @override
-  Future<StreamAudioResponse> request([int? start, int? end]) async {
-    return StreamAudioResponse(
-      contentType: 'audio/mock',
-      stream: Stream.value(byteRangeData.sublist(start ?? 0, end)),
-      contentLength: (end ?? byteRangeData.length) - (start ?? 0),
-      offset: start ?? 0,
-      sourceLength: byteRangeData.length,
-    );
-  }
-}

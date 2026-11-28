@@ -837,7 +837,7 @@ packages:
     description:
       path: "."
       ref: "update/flutter"
-      resolved-ref: c3afe0485bd7f45ccccf9fa55bb1dc61849f9523
+      resolved-ref: "30c4d1be62c8aa0fb2616b6e430a15117ae10dd9"
       url: "https://github.com/Abestanis/nt4f04unds_widgets"
     source: git
     version: "8.0.0"
