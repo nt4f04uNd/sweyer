@@ -36,12 +36,11 @@ packages:
   android_content_provider:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "update/flutter"
-      resolved-ref: efa3158adbb89eb87bbe0f28cb22c00c7a490fbe
-      url: "https://github.com/Abestanis/android_content_provider"
-    source: git
-    version: "0.6.0"
+      name: android_content_provider
+      sha256: "992552642553e25b97a9953797058f8c3476a22700f0fa0cac6fbf4dcdc17d86"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.2"
   animations:
     dependency: "direct main"
     description:
@@ -86,11 +85,11 @@ packages:
     dependency: "direct main"
     description:
       path: audio_service
-      ref: "update/upstream"
-      resolved-ref: "5167b403073857f974935cf042ce80a9387c5a92"
-      url: "https://github.com/Abestanis/audio_service"
+      ref: sweyer
+      resolved-ref: "469a0ba9bd7d1722af18f0e40cca74a728d6532d"
+      url: "https://github.com/nt4f04uNd/audio_service"
     source: git
-    version: "0.18.19"
+    version: "0.18.18"
   audio_service_platform_interface:
     dependency: transitive
     description:
@@ -113,10 +112,10 @@ packages:
     dependency: transitive
     description:
       name: audio_session
-      sha256: f9e7711a0e24ca8b40f5d7ac374c3c6e55016f3157912badd18199cdbbca5c4d
+      sha256: "2b7fff16a552486d078bfc09a8cde19f426dc6d6329262b684182597bec5b1ac"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.4"
+    version: "0.1.25"
   auto_size_text:
     dependency: "direct main"
     description:
@@ -201,10 +200,10 @@ packages:
     dependency: "direct main"
     description:
       name: cached_network_image
-      sha256: "0becf4bda824759d5e1a0b3b6a7cdd5e195fa22ddd44a0ec4aa6665059f5928c"
+      sha256: "0cb71977516a1354434893163d74bf5f79b3055d1a7e936fb75095aef0d8a3a9"
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.1"
+    version: "4.0.7"
   cached_network_image_platform_interface:
     dependency: transitive
     description:
@@ -313,10 +312,10 @@ packages:
     dependency: transitive
     description:
       name: cupertino_ui
-      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
+      sha256: c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.8"
+    version: "1.1.7"
   dart_style:
     dependency: transitive
     description:
@@ -454,10 +453,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_cache_manager
-      sha256: d2be040b4d61122ad05b9d27c3f916d1e8cc9b22d04be9fcc58c52c4b80a3677
+      sha256: a42024cf8bbb7e1f4d2875301660f62543601a4c3b20119ea9a683e4d191d0f4
       url: "https://pub.dev"
     source: hosted
-    version: "3.6.0"
+    version: "3.5.0"
   flutter_hooks:
     dependency: "direct main"
     description:
@@ -797,10 +796,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+      sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.0"
+    version: "1.11.1"
   memoize:
     dependency: "direct main"
     description:
@@ -838,7 +837,7 @@ packages:
     description:
       path: "."
       ref: "update/flutter"
-      resolved-ref: "30c4d1be62c8aa0fb2616b6e430a15117ae10dd9"
+      resolved-ref: c3afe0485bd7f45ccccf9fa55bb1dc61849f9523
       url: "https://github.com/Abestanis/nt4f04unds_widgets"
     source: git
     version: "8.0.0"
@@ -854,10 +853,10 @@ packages:
     dependency: transitive
     description:
       name: octo_image
-      sha256: f585f78854a4f4fba325d7647591a2202c6fd2c005e96ed9fd4d3c8b49cb7452
+      sha256: "1eabd04ba4371863a91a063feba8069f0f15c4ad9d9a72fbcd3cab1ecd86ea6c"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.0"
+    version: "2.1.5"
   package_config:
     dependency: transitive
     description:
@@ -958,58 +957,58 @@ packages:
     dependency: "direct main"
     description:
       name: permission_handler
-      sha256: "92a4974876c5481afe75e7e08a368eac3e4a6983ec8932236f97cb17a606b060"
+      sha256: e6bcecadfe40df6b888141f23cbaf6ba6c3da49fb33f6ff887d060dd48544fbd
       url: "https://pub.dev"
     source: hosted
-    version: "13.1.1"
+    version: "13.0.2"
   permission_handler_android:
     dependency: transitive
     description:
       name: permission_handler_android
-      sha256: "15d9e8147b5903c4ffa5b5e72df7183d3987f31c25d1bb07198e3c2aca0ae098"
+      sha256: baf93fbf80008c240b2cf5e6d62e9495ea7727fe327444d135c44bfff9af6b6e
       url: "https://pub.dev"
     source: hosted
-    version: "14.2.1"
+    version: "14.1.1"
   permission_handler_apple:
     dependency: transitive
     description:
       name: permission_handler_apple
-      sha256: "9937fe2979530e9b74bf8a7ce76a7b2e79bcf1151eceba048d98d9bb931d7319"
+      sha256: "82d31c9b321c45785ccd73bce9c63af17037116193b4000b998a4363059adb6e"
       url: "https://pub.dev"
     source: hosted
-    version: "9.7.0"
+    version: "9.6.5"
   permission_handler_html:
     dependency: transitive
     description:
       name: permission_handler_html
-      sha256: "1dffed7ec8822bc73bcf3ed63a881557764de8588dc1a8997b5e18ad430705c8"
+      sha256: "6ea98b3f17f60d3b527f2647ed2ab4dc0f6bfe25b22cb1c363f5d8f62252f6ac"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.5"
+    version: "0.1.4+1"
   permission_handler_platform_interface:
     dependency: transitive
     description:
       name: permission_handler_platform_interface
-      sha256: "5aee1ba1f56fc57a221e13ae3d8bf18084d56ecd6cc4d2db341799da8b26cd52"
+      sha256: ed86a61c190258fdd65de395ea0632822e3415c1faec38eae0c31b479c28a531
       url: "https://pub.dev"
     source: hosted
-    version: "4.5.0"
+    version: "4.4.1"
   permission_handler_windows:
     dependency: transitive
     description:
       name: permission_handler_windows
-      sha256: e7300ba3302b5962686bc31b03941507aa270346d2e5a39fc391d060898201cd
+      sha256: "210031f00c32d61038fb4175d82dd874a426bfbae2c2af774bd4e5abb5cac755"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.7"
+    version: "0.2.4"
   petitparser:
     dependency: transitive
     description:
       name: petitparser
-      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
+      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.0"
+    version: "7.1.0"
   platform:
     dependency: transitive
     description:
@@ -1196,10 +1195,10 @@ packages:
     dependency: transitive
     description:
       name: source_helper
-      sha256: b33e8392b895ac9897b203ec343a8a1baadc75b592a73fcaeac7f6ff18cbf933
+      sha256: "279126bce72de3f2b7d4756408a4157988cf6bb4815be551bf55851aa00e9984"
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.0"
+    version: "1.4.0"
   source_span:
     dependency: transitive
     description:
@@ -1260,10 +1259,10 @@ packages:
     dependency: transitive
     description:
       name: sqlite3
-      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
+      sha256: "1ae2e821614e7b69628ecb64273e8bc5401b14ab166ee7ea0035c35bb136cbd7"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.3"
+    version: "3.9.2"
   stack_trace:
     dependency: transitive
     description:
@@ -1435,10 +1434,10 @@ packages:
     dependency: transitive
     description:
       name: url_launcher_windows
-      sha256: "6c8c27735f7fe778dce3d6e534d3b480ca58ad82432514c9d8c43bf94290e665"
+      sha256: "6c5ad3f22cd4c38e089b81963b3cd7bb83b111b2df5dce008bb066162f42e429"
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.7"
+    version: "3.1.6"
   uuid:
     dependency: "direct main"
     description:
@@ -1531,10 +1530,10 @@ packages:
     dependency: transitive
     description:
       name: xml
-      sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
+      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
       url: "https://pub.dev"
     source: hosted
-    version: "7.2.0"
+    version: "7.1.0"
   xmlstream:
     dependency: transitive
     description:
