@@ -42,7 +42,7 @@ class SettingItem extends StatelessWidget {
                   title,
                   style: const TextStyle(fontSize: 16.0),
                 ),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
           ),

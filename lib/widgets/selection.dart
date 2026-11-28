@@ -2245,7 +2245,7 @@ class _DeletionArtsPreviewState<T extends Content> extends State<_DeletionArtsPr
                           alignment: Alignment.topCenter,
                           children: <Widget>[
                             ...previousChildren,
-                            if (currentChild != null) currentChild,
+                            ?currentChild,
                           ],
                         );
                       },

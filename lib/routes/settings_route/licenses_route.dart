@@ -886,7 +886,7 @@ class _MasterDetailFlowState extends State<_MasterDetailFlow> implements _PageOp
   Widget _lateralUI(BuildContext context) {
     _builtLayout = _LayoutMode.lateral;
     return _MasterDetailScaffold(
-      actionBuilder: widget.actionBuilder ?? (_, __) => const <Widget>[],
+      actionBuilder: widget.actionBuilder ?? (_, _) => const <Widget>[],
       automaticallyImplyLeading: widget.automaticallyImplyLeading,
       centerTitle: widget.centerTitle,
       detailPageBuilder: (BuildContext context, Object? args, ScrollController? scrollController) =>
@@ -1128,10 +1128,9 @@ class _MasterDetailScaffoldState extends State<_MasterDetailScaffold> implements
 
 class _DetailView extends StatelessWidget {
   const _DetailView({
-    required _DetailPageBuilder builder,
-    Object? arguments,
-  }) : _builder = builder,
-       _arguments = arguments;
+    required this._builder,
+    this._arguments,
+  });
 
   final _DetailPageBuilder _builder;
   final Object? _arguments;

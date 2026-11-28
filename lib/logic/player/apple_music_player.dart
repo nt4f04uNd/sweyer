@@ -10,7 +10,7 @@ import 'package:sweyer/logic/player/sweyer_player.dart';
 
 /// Player implementation backed by Playify and Apple's system music player.
 class AppleMusicPlayer implements SweyerPlayer {
-  AppleMusicPlayer({required ValueGetter<Duration> currentSongDuration}) : _currentSongDuration = currentSongDuration {
+  AppleMusicPlayer({required this._currentSongDuration}) {
     _statusSubscription = _playify.statusStream.listen(_handleStatus);
   }
 
