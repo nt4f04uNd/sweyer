@@ -203,7 +203,7 @@ class ContentListView<T extends Content> extends StatelessWidget {
   }) {
     return MultiSliver(
       children: [
-        if (leading != null) leading,
+        ?leading,
         Builder(
           builder: (context) {
             return SliverFixedExtentList(
@@ -282,7 +282,7 @@ class ContentListView<T extends Content> extends StatelessWidget {
   }) {
     return MultiSliver(
       children: [
-        if (leading != null) leading,
+        ?leading,
         SliverReorderableList(
           // TODO: itemExtent is broken https://github.com/flutter/flutter/issues/84901
           // itemExtent: ContentTile.getHeight<T>(contentType),

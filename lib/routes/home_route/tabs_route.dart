@@ -481,7 +481,7 @@ class _ContentTabState extends State<_ContentTab>
                                   alignment: Alignment.centerRight,
                                   children: <Widget>[
                                     ...previousChildren,
-                                    if (currentChild != null) currentChild,
+                                    ?currentChild,
                                   ],
                                 );
                               },
