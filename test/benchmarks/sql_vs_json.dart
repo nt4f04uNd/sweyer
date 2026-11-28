@@ -105,9 +105,9 @@ class SongsDatabase {
 class Table<T extends SqlSong> {
   Table({
     required this.name,
-    required Database database,
+    required this._database,
     required this.factory,
-  }) : _database = database;
+  });
 
   /// Table name.
   final String name;

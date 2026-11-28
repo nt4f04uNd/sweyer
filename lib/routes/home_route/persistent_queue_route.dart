@@ -422,7 +422,7 @@ class _PersistentQueueRouteState extends State<PersistentQueueRoute> with Select
                                       alignment: Alignment.centerLeft,
                                       children: <Widget>[
                                         ...previousChildren,
-                                        if (currentChild != null) currentChild,
+                                        ?currentChild,
                                       ],
                                     );
                                   },

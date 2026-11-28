@@ -44,8 +44,8 @@ class ListHeader extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (leading != null) leading!,
-                      if (trailing != null) trailing!,
+                      ?leading,
+                      ?trailing,
                     ],
                   ),
                 ],
@@ -53,7 +53,7 @@ class ListHeader extends StatelessWidget {
             : Row(
                 children: [
                   if (leading != null) Expanded(child: leading!),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ],
               ),
       ),
@@ -155,7 +155,7 @@ class ContentListHeader<T extends Content> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (trailing != null) trailing!,
+                ?trailing,
                 Flexible(
                   child: _buildCount(l10n, textStyle),
                 ),
@@ -197,7 +197,7 @@ class ContentListHeader<T extends Content> extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (leading != null) leading!,
+                  ?leading,
                 ],
               ),
             ),

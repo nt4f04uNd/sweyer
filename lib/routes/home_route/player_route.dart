@@ -648,7 +648,7 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
                                           alignment: Alignment.centerLeft,
                                           children: <Widget>[
                                             ...previousChildren,
-                                            if (currentChild != null) currentChild,
+                                            ?currentChild,
                                           ],
                                         );
                                       },
