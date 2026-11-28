@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:styled_text/styled_text.dart';
 
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final SpringDescription playerRouteSpringDescription = SpringDescription.withDampingRatio(
   mass: 0.01,
