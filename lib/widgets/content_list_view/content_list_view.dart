@@ -263,7 +263,7 @@ class ContentListView<T extends Content> extends StatelessWidget {
     Key? key,
     required ContentType<T> contentType,
     required List<T> list,
-    required ReorderCallback onReorder,
+    required ReorderCallback onReorderItem,
     bool reorderingEnabled = true,
     _ItemBuilder? itemBuilder,
     IndexedWidgetBuilder? itemTrailingBuilder,
@@ -287,7 +287,7 @@ class ContentListView<T extends Content> extends StatelessWidget {
           // TODO: itemExtent is broken https://github.com/flutter/flutter/issues/84901
           // itemExtent: ContentTile.getHeight<T>(contentType),
           itemCount: list.length,
-          onReorder: onReorder,
+          onReorderItem: onReorderItem,
           itemBuilder: (context, index) {
             final theme = Theme.of(context);
             final item = list[index];
