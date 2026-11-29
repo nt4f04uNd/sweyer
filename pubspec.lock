@@ -36,10 +36,11 @@ packages:
   android_content_provider:
     dependency: "direct main"
     description:
-      name: android_content_provider
-      sha256: "992552642553e25b97a9953797058f8c3476a22700f0fa0cac6fbf4dcdc17d86"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "update/flutter"
+      resolved-ref: "65b7a25c876bfa4cccbe72c5b16f57d43e1a4ba4"
+      url: "https://github.com/Abestanis/android_content_provider"
+    source: git
     version: "0.5.2"
   animations:
     dependency: "direct main"
