@@ -77,9 +77,13 @@ dependencies:
     # path: C:/dev/projects/native/audio_service/audio_service
     # path: /Users/nt4f04und/dev/prj/audio_service/audio_service
 
-    git: 
-      url: https://github.com/nt4f04uNd/audio_service
-      ref: sweyer
+#    git: # TODO: Restore this and remove the overwrite below
+#      url: https://github.com/nt4f04uNd/audio_service
+#      ref: sweyer
+#      path: audio_service
+    git:
+      url: https://github.com/Abestanis/audio_service
+      ref: update/upstream
       path: audio_service
   nt4f04unds_widgets:
     # path: c:/dev/projects/native/nt4f04unds_widgets/
