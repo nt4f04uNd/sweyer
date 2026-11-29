@@ -38,10 +38,10 @@ packages:
     description:
       path: "."
       ref: "update/flutter"
-      resolved-ref: "65b7a25c876bfa4cccbe72c5b16f57d43e1a4ba4"
+      resolved-ref: efa3158adbb89eb87bbe0f28cb22c00c7a490fbe
       url: "https://github.com/Abestanis/android_content_provider"
     source: git
-    version: "0.5.2"
+    version: "0.6.0"
   animations:
     dependency: "direct main"
     description:
@@ -86,11 +86,11 @@ packages:
     dependency: "direct main"
     description:
       path: audio_service
-      ref: sweyer
-      resolved-ref: "469a0ba9bd7d1722af18f0e40cca74a728d6532d"
-      url: "https://github.com/nt4f04uNd/audio_service"
+      ref: "update/upstream"
+      resolved-ref: "5167b403073857f974935cf042ce80a9387c5a92"
+      url: "https://github.com/Abestanis/audio_service"
     source: git
-    version: "0.18.18"
+    version: "0.18.19"
   audio_service_platform_interface:
     dependency: transitive
     description:
@@ -113,10 +113,10 @@ packages:
     dependency: transitive
     description:
       name: audio_session
-      sha256: "2b7fff16a552486d078bfc09a8cde19f426dc6d6329262b684182597bec5b1ac"
+      sha256: f9e7711a0e24ca8b40f5d7ac374c3c6e55016f3157912badd18199cdbbca5c4d
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.25"
+    version: "0.2.4"
   auto_size_text:
     dependency: "direct main"
     description:
