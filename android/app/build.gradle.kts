@@ -19,7 +19,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.nt4f04und.sweyer"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = Math.max(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
