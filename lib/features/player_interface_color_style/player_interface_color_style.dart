@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:palette_generator/palette_generator.dart';
 import 'package:sweyer/sweyer.dart';
 import 'package:sweyer/constants.dart' as constants;
 
@@ -24,16 +23,16 @@ Color _shadeForSecondaryColor(Color color) {
 class PlayerInterfaceColorStyleControl extends Control {
   static PlayerInterfaceColorStyleControl instance = PlayerInterfaceColorStyleControl();
 
-  late ValueNotifier<PaletteGenerator?> _currentPalette;
+  late ValueNotifier<ColorScheme?> _currentColorScheme;
   late ValueNotifier<Color> _currentBackgroundColor;
   ValueListenable<Color> get currentBackgroundColor => _currentBackgroundColor;
 
   @override
   void init() {
     super.init();
-    _currentPalette = ValueNotifier(null);
+    _currentColorScheme = ValueNotifier(null);
     _currentBackgroundColor = ValueNotifier(Colors.black);
-    _updatePalette(staticTheme, null);
+    _updateColorScheme(staticTheme, null);
     Settings.playerInterfaceColorStyle.addListener(_handlePlayerInterfaceStyle);
   }
 
@@ -42,7 +41,7 @@ class PlayerInterfaceColorStyleControl extends Control {
     if (disposed.value) {
       return;
     }
-    _currentPalette.dispose();
+    _currentColorScheme.dispose();
     _currentBackgroundColor.dispose();
     Settings.playerInterfaceColorStyle.removeListener(_handlePlayerInterfaceStyle);
     super.dispose();
@@ -70,16 +69,16 @@ class PlayerInterfaceColorStyleControl extends Control {
     );
   }
 
-  void updatePalette(ThemeData theme, PaletteGenerator? value) {
-    _updatePalette(theme, value);
+  void updateColorScheme(ThemeData theme, ColorScheme? colorScheme) {
+    _updateColorScheme(theme, colorScheme);
     _handleCurrentBackgroundColor();
   }
 
-  void _updatePalette(ThemeData theme, PaletteGenerator? value) {
-    _currentPalette.value = value;
+  void _updateColorScheme(ThemeData theme, ColorScheme? colorScheme) {
+    _currentColorScheme.value = colorScheme;
     _currentBackgroundColor.value = shadeColor(
       -0.5,
-      value?.vibrantColor?.color ?? value?.dominantColor?.color ?? theme.colorScheme.secondaryContainer,
+      colorScheme?.primary ?? colorScheme?.secondaryContainer ?? theme.colorScheme.secondaryContainer,
     );
   }
 
@@ -88,7 +87,7 @@ class PlayerInterfaceColorStyleControl extends Control {
       case PlayerInterfaceColorStyle.artColor:
         break;
       case PlayerInterfaceColorStyle.themeBackgroundColor:
-        updatePalette(staticTheme, null);
+        updateColorScheme(staticTheme, null);
         break;
     }
   }
