@@ -1,14 +1,12 @@
 import 'dart:ui' as ui;
 
-import 'package:palette_generator/palette_generator.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test.dart';
 
 class FakePlayerInterfaceColorStyleArtColorBuilder extends PlayerInterfaceColorStyleArtColorBuilder {
   @override
-  Future<PaletteGenerator?> buildPalette(ui.Image image) async {
-    return PaletteGenerator.fromColors([
-      PaletteColor(kBlueSquareColor, 1),
-    ]);
+  Future<ColorScheme?> buildColorScheme(ui.Image image) async {
+    return ColorScheme.fromSeed(seedColor: kBlueSquareColor);
   }
 }
