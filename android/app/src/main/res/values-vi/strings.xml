@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_player_widget_description">Trình phát nhạc</string>
+    <string name="previous_track">Bài hát trước</string>
+    <string name="play">Phát</string>
+    <string name="next_track">Bài hát tiếp theo</string>
+</resources>

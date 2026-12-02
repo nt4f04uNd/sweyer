@@ -1,0 +1,356 @@
+{
+  "@@locale": "vi",
+  "playback": "Phát nhạc",
+  "@playback": {
+    "description": "Dùng làm tên kênh thông báo"
+  },
+  "playbackControls": "Điều khiển phát nhạc",
+  "@playbackControls": {
+    "description": "Dùng làm mô tả kênh thông báo"
+  },
+  "play": "Phát",
+  "pause": "Tạm dừng",
+  "stop": "Dừng",
+  "next": "Tiếp theo",
+  "previous": "Trước đó",
+  "loopOff": "Lặp lại: tắt",
+  "loopOn": "Lặp lại: bật",
+  "search": "Tìm kiếm",
+  "shuffleAll": "Phát ngẫu nhiên tất cả",
+  "playRecent": "Phát các bài gần đây",
+  "artistUnknown": "Nghệ sĩ không xác định",
+  "@artistUnknown": {
+    "description": "Nhãn dành cho nghệ sĩ không xác định"
+  },
+  "track": "Bài hát",
+  "tracks": "Bài hát",
+  "tracksPlural": "{count, plural, other{{count} bài hát}}",
+  "@tracksPlural": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "album": "Album",
+  "albumQueue": "Album {name}",
+  "@albumQueue": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tên album"
+      }
+    },
+    "description": "Cảnh báo: Cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "albums": "Album",
+  "albumsPlural": "{count, plural, other{{count} album}}",
+  "@albumsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "playlist": "Danh sách phát",
+  "playlistQueue": "Danh sách phát {name}",
+  "@playlistQueue": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tên danh sách phát"
+      }
+    },
+    "description": "Cảnh báo: Cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "playlists": "Danh sách phát",
+  "playlistsPlural": "{count, plural, other{{count} danh sách phát}}",
+  "@playlistsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "artist": "Nghệ sĩ",
+  "artistQueue": "Nghệ sĩ {name}",
+  "@artistQueue": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tên nghệ sĩ"
+      }
+    },
+    "description": "Cảnh báo: Cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "artists": "Nghệ sĩ",
+  "artistsPlural": "{count, plural, other{{count} nghệ sĩ}}",
+  "@artistsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "albumNotFound": "Không tìm thấy album",
+  "artistNotFound": "Không tìm thấy nghệ sĩ",
+  "allTracks": "Tất cả bài hát",
+  "favouriteTracks": "Bài hát yêu thích",
+  "allAlbums": "Tất cả album",
+  "favouriteAlbums": "Album yêu thích",
+  "allPlaylists": "Tất cả danh sách phát",
+  "favouritePlaylists": "Danh sách phát yêu thích",
+  "allArtists": "Tất cả nghệ sĩ",
+  "favouriteArtists": "Nghệ sĩ yêu thích",
+  "arbitraryQueue": "Hàng đợi tùy chỉnh",
+  "shuffled": "Đã xáo trộn",
+  "@shuffled": {
+    "description": "LƯU Ý: Hiện chưa được sử dụng"
+  },
+  "modified": "Đã sửa đổi",
+  "@modified": {
+    "description": "LƯU Ý: Hiện chưa được sử dụng"
+  },
+  "selectedPlural": "Đã chọn",
+  "@selectedPlural": {
+    "description": "Nên dùng dạng số nhiều"
+  },
+  "newPlaylist": "Danh sách phát mới",
+  "trackAfterWhichToInsert": "Chọn bài hát liền trước vị trí chèn",
+  "insertAtTheBeginning": "Chèn vào đầu",
+  "saveQueueAsPlaylist": "Lưu hàng đợi thành danh sách phát",
+  "playContentList": "Phát",
+  "@playContentList": {
+    "description": "Hiển thị trên nút phát ở đầu danh sách"
+  },
+  "shuffleContentList": "Phát ngẫu nhiên",
+  "@shuffleContentList": {
+    "description": "Hiển thị trên nút phát ngẫu nhiên ở đầu danh sách"
+  },
+  "debug": "Gỡ lỗi",
+  "areYouSure": "Bạn có chắc không?",
+  "reset": "Đặt lại",
+  "save": "Lưu",
+  "saved": "Đã lưu",
+  "view": "Xem",
+  "secondsShorthand": "s",
+  "@secondsShorthand": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "minutesShorthand": "min",
+  "@minutesShorthand": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "and": "Và",
+  "@and": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "more": "Thêm",
+  "@more": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "andNMore": "Và {count} mục khác",
+  "@andNMore": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    },
+    "description": "'Và 3 mục khác'"
+  },
+  "done": "Xong",
+  "create": "Tạo",
+  "addTracks": "Thêm bài hát",
+  "@addTracks": {
+    "description": "Tiêu đề của nút + trên màn hình danh sách phát"
+  },
+  "remove": "Loại bỏ",
+  "removeTracks": "{count, plural, other{Loại bỏ {count} bài hát}}",
+  "@removeTracks": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "removeTracksConfirmation": "{count, plural, =1{Bạn có chắc muốn loại bỏ {title}?} other{Bạn có chắc muốn loại bỏ các bài hát đã chọn?}}",
+  "@removeTracksConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "title": {
+        "type": "String?",
+        "example": "Tên bài hát"
+      }
+    },
+    "description": "Cảnh báo: Ở nhánh số ít, cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "delete": "Xóa",
+  "deleteTracks": "{count, plural, other{Xóa {count} bài hát}}",
+  "@deleteTracks": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "deleteTracksConfirmation": "{count, plural, =1{Bạn có chắc muốn xóa {title}?} other{Bạn có chắc muốn xóa các bài hát đã chọn?}}",
+  "@deleteTracksConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "title": {
+        "type": "String?",
+        "example": "Tên bài hát"
+      }
+    },
+    "description": "Cảnh báo: Ở nhánh số ít, cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "deletePlaylists": "{count, plural, other{Xóa {count} danh sách phát}}",
+  "@deletePlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "deletePlaylistsConfirmation": "{count, plural, =1{Bạn có chắc muốn xóa {title}?} other{Bạn có chắc muốn xóa các danh sách phát đã chọn?}}",
+  "@deletePlaylistsConfirmation": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "title": {
+        "type": "String?",
+        "example": "Tên danh sách phát"
+      }
+    },
+    "description": "Cảnh báo: Ở nhánh số ít, cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "deletion": "Xóa",
+  "editPlaylist": "Chỉnh sửa danh sách phát",
+  "refresh": "Làm mới",
+  "grant": "Cấp quyền",
+  "nothingHere": "Chưa có gì ở đây",
+  "details": "Chi tiết",
+  "songInformation": "Thông tin bài hát",
+  "editMetadata": "Chỉnh sửa siêu dữ liệu",
+  "@editMetadata": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "foundByQuery": "Tìm thấy với từ khóa {query}",
+  "@foundByQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "\"Nội dung tìm kiếm\""
+      }
+    },
+    "description": "Cảnh báo: Cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "upNext": "Sắp phát",
+  "pressOnceAgainToExit": "Nhấn lần nữa để thoát",
+  "noMusic": "Không có nhạc trên thiết bị của bạn :(",
+  "searchingForTracks": "Đang tìm bài hát...",
+  "allowAccessToExternalStorage": "Vui lòng cho phép truy cập bộ nhớ",
+  "allowAccessToExternalStorageManually": "Cấp quyền truy cập bộ nhớ theo cách thủ công",
+  "selected": "Đã chọn {counter}",
+  "@selected": {
+    "placeholders": {
+      "counter": {
+        "type": "String",
+        "example": "1"
+      }
+    }
+  },
+  "actions": "Thao tác",
+  "@actions": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "goToAlbum": "Đi tới album",
+  "goToArtist": "Đi tới nghệ sĩ",
+  "playNext": "Phát tiếp theo",
+  "addToPlaylist": "Thêm vào danh sách phát",
+  "removeFromPlaylist": "Loại khỏi danh sách phát",
+  "addToFavorites": "Thêm vào mục yêu thích",
+  "addToQueue": "Thêm vào hàng đợi",
+  "removeFromQueue": "Loại khỏi hàng đợi",
+  "share": "Chia sẻ",
+  "@share": {
+    "description": "TODO: Hiện chưa được sử dụng"
+  },
+  "selectAll": "Chọn tất cả",
+  "sort": "Sắp xếp",
+  "title": "Tiêu đề",
+  "name": "Tên",
+  "dateModified": "Ngày sửa đổi",
+  "dateAdded": "Ngày thêm",
+  "year": "Năm",
+  "numberOfTracks": "Số bài hát",
+  "numberOfAlbums": "Số album",
+  "devModeGreet": "Xong! Bạn đã trở thành nhà phát triển",
+  "onThePathToDevMode": "Sắp có điều gì đó xảy ra...",
+  "@onThePathToDevMode": {
+    "description": "Hiển thị khi người dùng nhấn vào logo ứng dụng 4 lần"
+  },
+  "onThePathToDevModeClicksRemaining": "{remainingClicks, plural, other{Sắp được rồi, chỉ còn {remainingClicks} lần nhấn nữa...}}",
+  "@onThePathToDevModeClicksRemaining": {
+    "placeholders": {
+      "remainingClicks": {
+        "type": "num"
+      }
+    },
+    "description": "Hiển thị khi người dùng sắp trở thành nhà phát triển, phần 2"
+  },
+  "devTestToast": "Thử hiển thị thông báo",
+  "devAnimationsSlowMo": "Làm chậm hiệu ứng chuyển động",
+  "quitDevMode": "Thoát chế độ nhà phát triển",
+  "quitDevModeDescription": "Bạn muốn thoát chế độ nhà phát triển?",
+  "settings": "Cài đặt",
+  "general": "Chung",
+  "theme": "Giao diện",
+  "settingLightMode": "Chế độ sáng",
+  "searchHistory": "Lịch sử tìm kiếm",
+  "searchHistoryPlaceholder": "Lịch sử tìm kiếm của bạn sẽ hiển thị ở đây",
+  "searchNothingFound": "Không tìm thấy kết quả",
+  "searchHistoryRemoveEntryDescription": "Bạn có chắc muốn xóa {searchText} khỏi lịch sử tìm kiếm?",
+  "@searchHistoryRemoveEntryDescription": {
+    "placeholders": {
+      "searchText": {
+        "type": "String",
+        "example": "Từ khóa tìm kiếm"
+      }
+    },
+    "description": "searchText là mục lịch sử cần xóa. Cảnh báo: Ở nhánh số ít, cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
+  },
+  "searchClearHistory": "Xóa lịch sử tìm kiếm?",
+  "oopsErrorOccurred": "😮 Ôi! Đã xảy ra lỗi",
+  "errorDetails": "Chi tiết lỗi",
+  "deletionError": "Lỗi khi xóa",
+  "playlistDoesNotExistError": "Không tìm thấy danh sách phát, có thể danh sách này đã bị xóa",
+  "playbackError": "Đã xảy ra lỗi khi phát nhạc",
+  "openAppSettingsError": "Lỗi khi mở cài đặt ứng dụng",
+  "confirmExitingWithBackButtonSetting": "Xác nhận thoát khi nhấn nút quay lại",
+  "useMediaStoreForFavoriteSongsSetting": "Dùng hệ thống Android để quản lý bài hát yêu thích",
+  "warning": "Cảnh báo",
+  "close": "Đóng",
+  "accept": "Chấp nhận",
+  "cancel": "Hủy",
+  "copied": "Đã sao chép",
+  "gitHubRepo": "Kho mã nguồn GitHub",
+  "defaultValue": "Mặc định",
+  "playerInterfaceColorStyle": "Màu giao diện trình phát",
+  "playerInterfaceColorStyleArtColor": "Dựa trên ảnh bìa bài hát",
+  "playerInterfaceColorStyleThemeBackgroundColor": "Màu nền giao diện",
+  "resolveConflict": "Giải quyết xung đột",
+  "conflictExplanation": "Danh sách bài hát yêu thích của hệ thống khác với Sweyer. Bạn hãy chọn những bài muốn giữ trong mục yêu thích. Chỉ các bài hát có xung đột được hiển thị.",
+  "debugTextScaleFactor": "Tỷ lệ thu phóng văn bản",
+  "debugShowDebugOverlay": "Hiển thị lớp phủ gỡ lỗi",
+  "debugShowPerformanceOverlay": "Hiển thị lớp phủ hiệu suất",
+  "debugShowCheckerboardRasterCacheImages": "Hiển thị ô bàn cờ trên ảnh trong bộ nhớ đệm raster",
+  "debugShowSemanticsDebugger": "Hiển thị trình gỡ lỗi ngữ nghĩa",
+  "failedToInitialize": "Không thể tìm kiếm nhạc",
+  "retry": "Thử lại"
+}
