@@ -8,6 +8,7 @@ abstract class Config {
     Locale('ru', 'RU'),
     Locale('de', 'DE'),
     Locale('tr', 'TR'),
+    Locale('vi', 'VN'),
   ];
   static const int searchHistoryLength = 30;
 
