@@ -112,7 +112,7 @@ void main() {
       ];
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.albumsFactory = () => validAlbums.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -141,7 +141,7 @@ void main() {
       ];
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.artistsFactory = () => validArtists.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -178,12 +178,12 @@ void main() {
             'id': 13,
             'songIds': [-1], // Invalid song id.
           }),
-          playlistWith(id: 13, songIds: [-1])
+          playlistWith(id: 13, songIds: [-1]),
         ),
       ];
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.playlistsFactory = () => validPlaylists.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -191,7 +191,9 @@ void main() {
           ContentControl.instance.state.playlists
               .sorted((item1, item2) => item1.id.compareTo(item2.id))
               .map((playlist) => playlist.toMap()),
-          validPlaylists.sorted((item1, item2) => item1.$2.id.compareTo(item2.$2.id)).map(
+          validPlaylists
+              .sorted((item1, item2) => item1.$2.id.compareTo(item2.$2.id))
+              .map(
                 (element) => element.$2.toMap(),
               ),
           reason: "Should be able to correctly parse all valid playlists",
@@ -227,7 +229,7 @@ void main() {
         (validSong.copyWith({'id': 22, 'dateModified': null}), songWith(id: 22, dateModified: songWith().dateAdded)),
         (
           validSong.copyWith({'id': 23}).copyWithout(['dateModified']),
-          songWith(id: 23, dateModified: songWith().dateAdded)
+          songWith(id: 23, dateModified: songWith().dateAdded),
         ),
         (validSong.copyWith({'id': 24, 'duration': -1}), songWith(id: 24, duration: -1)),
         (validSong.copyWith({'id': 25, 'size': -1}), songWith(id: 25, size: -1)),
@@ -238,16 +240,16 @@ void main() {
         (validSong.copyWith({'id': 30}).copyWithout(['filesystemPath']), songWith(id: 30, filesystemPath: null)),
         (
           validSong.copyWith({'id': 31, 'isFavoriteInMediaStore': null}),
-          songWith(id: 31, isFavoriteInMediaStore: false)
+          songWith(id: 31, isFavoriteInMediaStore: false),
         ),
         (
           validSong.copyWith({'id': 32}).copyWithout(['isFavoriteInMediaStore']),
-          songWith(id: 32, isFavoriteInMediaStore: false)
+          songWith(id: 32, isFavoriteInMediaStore: false),
         ),
       ];
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.songsFactory = () => validSongs.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -273,7 +275,7 @@ void main() {
       ].assignUniqueIds(startId: 0);
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.albumsFactory = () => invalidAlbums;
       });
       await tester.runAppTestWithoutUi(() {
@@ -301,7 +303,7 @@ void main() {
       ].assignUniqueIds(startId: 0);
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.artistsFactory = () => invalidArtists;
       });
       await tester.runAppTestWithoutUi(() {
@@ -331,7 +333,7 @@ void main() {
       ].assignUniqueIds(startId: 0);
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.playlistsFactory = () => invalidPlaylists;
       });
       await tester.runAppTestWithoutUi(() {
@@ -369,7 +371,7 @@ void main() {
       ].assignUniqueIds(startId: 0);
       late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver(tester.binding.defaultBinaryMessenger);
+        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.songsFactory = () => invalidSongs;
       });
       await tester.runAppTestWithoutUi(() {
