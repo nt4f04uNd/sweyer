@@ -121,7 +121,7 @@ extension AppInitExtension on TestWidgetsFlutterBinding {
     SweyerPluginPlatform.instance = FakeSweyerPluginPlatform(defaultBinaryMessenger);
     QueueControl.instance = FakeQueueControl();
     ThemeControl.instance = FakeThemeControl();
-    JustAudioPlatform.instance = MockJustAudio(this);
+    JustAudioPlatform.instance = MockJustAudio();
     PackageInfoPlatform.instance = MethodChannelPackageInfo();
     PlayerInterfaceColorStyleControl.instance = PlayerInterfaceColorStyleControl();
     await FakeFirebaseApp.install();
