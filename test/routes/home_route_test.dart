@@ -193,9 +193,7 @@ void main() {
       expect(find.ancestor(of: find.text(l10n.retry), matching: find.byType(AppButton)), findsOneWidget);
 
       // Expect to correctly load the content on the third try
-      await tester.tap(find.text(l10n.retry));
-      // Retrying content loading calls `ContentControl.init`, which triggers a bunch of stream callbacks.
-      // To make sure all callbacks get executed, `runAsync` is used.
+      await tester.runAsync(() async => tester.tap(find.text(l10n.retry)));
       await tester.runAsync(tester.pumpAndSettle);
       expect(songsFactoryCallCount, 3);
       expect(crashlyticsObserver.fatalErrorCount, 2);
