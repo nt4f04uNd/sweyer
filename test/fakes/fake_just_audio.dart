@@ -9,7 +9,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -17,16 +16,13 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 class MockJustAudio with MockPlatformInterfaceMixin implements JustAudioPlatform {
   MockAudioPlayer? mostRecentPlayer;
   final _players = <String, MockAudioPlayer>{};
-  final TestWidgetsFlutterBinding binding;
-
-  MockJustAudio(this.binding);
 
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async {
     if (_players.containsKey(request.id)) {
       throw PlatformException(code: "error", message: "Platform player ${request.id} already exists");
     }
-    final player = MockAudioPlayer(request, binding);
+    final player = MockAudioPlayer(request);
     _players[request.id] = player;
     mostRecentPlayer = player;
     return player;
@@ -102,11 +98,8 @@ class MockAudioPlayer extends AudioPlayerPlatform {
   var _speed = 1.0;
   Completer<dynamic>? _playCompleter;
   Timer? _playTimer;
-  final TestWidgetsFlutterBinding binding;
 
-  MockAudioPlayer(InitRequest request, this.binding)
-    : audioLoadConfiguration = request.audioLoadConfiguration,
-      super(request.id);
+  MockAudioPlayer(InitRequest request) : audioLoadConfiguration = request.audioLoadConfiguration, super(request.id);
 
   @override
   Stream<PlayerDataMessage> get playerDataMessageStream => StreamController<PlayerDataMessage>().stream;
@@ -140,10 +133,6 @@ class MockAudioPlayer extends AudioPlayerPlatform {
     }
     _audioSource = audioSource;
     _index = request.initialIndex ?? 0;
-    if (binding.inTest) {
-      // Simulate loading time.
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
     _setPosition(request.initialPosition ?? Duration.zero);
     _processingState = ProcessingStateMessage.ready;
     _broadcastPlaybackEvent();
