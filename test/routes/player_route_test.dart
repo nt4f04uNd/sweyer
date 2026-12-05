@@ -145,19 +145,34 @@ void main() {
       expect(appWidgetChannelObserver.updateWidgetRequests, []);
 
       await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_previous_rounded)));
+      await tester.runAsync(tester.idle);
       expect(PlaybackControl.instance.currentSong, songs.first);
-      expect(appWidgetChannelObserver.saveWidgetDataLog, [("song", songs.first.contentUri), ("playing", false)]);
-      expect(appWidgetChannelObserver.updateWidgetRequests, [AppWidgetControl.appWidgetName]);
-
-      await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_previous_rounded)));
-      expect(PlaybackControl.instance.currentSong, songs.last);
+      expect(PlayerManager.instance.playing, true);
+      // The button changes the song first and then changes the state to playing, which results in two widget updates.
       expect(appWidgetChannelObserver.saveWidgetDataLog, [
         ("song", songs.first.contentUri),
         ("playing", false),
-        ("song", songs.last.contentUri),
-        ("playing", false),
+        ("song", songs.first.contentUri),
+        ("playing", true),
       ]);
       expect(appWidgetChannelObserver.updateWidgetRequests, [
+        AppWidgetControl.appWidgetName,
+        AppWidgetControl.appWidgetName,
+      ]);
+
+      await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_previous_rounded)));
+      expect(PlaybackControl.instance.currentSong, songs.last);
+      expect(PlayerManager.instance.playing, true);
+      expect(appWidgetChannelObserver.saveWidgetDataLog, [
+        ("song", songs.first.contentUri),
+        ("playing", false),
+        ("song", songs.first.contentUri),
+        ("playing", true),
+        ("song", songs.last.contentUri),
+        ("playing", true),
+      ]);
+      expect(appWidgetChannelObserver.updateWidgetRequests, [
+        AppWidgetControl.appWidgetName,
         AppWidgetControl.appWidgetName,
         AppWidgetControl.appWidgetName,
       ]);
@@ -185,19 +200,34 @@ void main() {
       expect(appWidgetChannelObserver.updateWidgetRequests, []);
 
       await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_next_rounded)));
+      await tester.runAsync(tester.idle);
       expect(PlaybackControl.instance.currentSong, songs.last);
-      expect(appWidgetChannelObserver.saveWidgetDataLog, [("song", songs.last.contentUri), ("playing", false)]);
-      expect(appWidgetChannelObserver.updateWidgetRequests, [AppWidgetControl.appWidgetName]);
-
-      await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_next_rounded)));
-      expect(PlaybackControl.instance.currentSong, songs.first);
+      expect(PlayerManager.instance.playing, true);
+      // The button changes the song first and then changes the state to playing, which results in two widget updates.
       expect(appWidgetChannelObserver.saveWidgetDataLog, [
         ("song", songs.last.contentUri),
         ("playing", false),
-        ("song", songs.first.contentUri),
-        ("playing", false),
+        ("song", songs.last.contentUri),
+        ("playing", true),
       ]);
       expect(appWidgetChannelObserver.updateWidgetRequests, [
+        AppWidgetControl.appWidgetName,
+        AppWidgetControl.appWidgetName,
+      ]);
+
+      await tester.runAsync(() => tester.tap(find.byIcon(Icons.skip_next_rounded)));
+      expect(PlaybackControl.instance.currentSong, songs.first);
+      expect(PlayerManager.instance.playing, true);
+      expect(appWidgetChannelObserver.saveWidgetDataLog, [
+        ("song", songs.last.contentUri),
+        ("playing", false),
+        ("song", songs.last.contentUri),
+        ("playing", true),
+        ("song", songs.first.contentUri),
+        ("playing", true),
+      ]);
+      expect(appWidgetChannelObserver.updateWidgetRequests, [
+        AppWidgetControl.appWidgetName,
         AppWidgetControl.appWidgetName,
         AppWidgetControl.appWidgetName,
       ]);
