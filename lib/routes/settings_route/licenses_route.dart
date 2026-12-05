@@ -15,7 +15,7 @@ import 'dart:io' show Platform;
 
 import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide Flow;
+import 'package:material_ui/material_ui.dart' hide Flow;
 import 'package:flutter/scheduler.dart';
 
 import 'package:sweyer/sweyer.dart';
@@ -104,7 +104,7 @@ class _LicensePageState extends State<LicensePage> {
     );
   }
 
-  Widget _packagesView(final BuildContext _, final bool isLateral) {
+  Widget _packagesView(BuildContext _, bool isLateral) {
     return _PackagesView(
       isLateral: isLateral,
       selectedId: selectedId,
@@ -181,10 +181,10 @@ class _PackagesViewState extends State<_PackagesView> {
   }
 
   Widget _packagesList(
-    final BuildContext context,
-    final int? selectedId,
-    final _LicenseData data,
-    final bool drawSelection,
+    BuildContext context,
+    int? selectedId,
+    _LicenseData data,
+    bool drawSelection,
   ) {
     return AppScrollbar(
       child: ListView(
@@ -201,10 +201,12 @@ class _PackagesViewState extends State<_PackagesView> {
               numberLicenses: bindings.length,
               onTap: () {
                 widget.selectedId.value = index;
-                _MasterDetailFlow.of(context)!.openDetailPage(_DetailArguments(
-                  packageName,
-                  bindings.map((int i) => data.licenses[i]).toList(growable: false),
-                ));
+                _MasterDetailFlow.of(context)!.openDetailPage(
+                  _DetailArguments(
+                    packageName,
+                    bindings.map((int i) => data.licenses[i]).toList(growable: false),
+                  ),
+                );
               },
             );
           }),
@@ -290,20 +292,22 @@ class _LicenseData {
   /// which is to put the application package first, followed by every other
   /// package in case-insensitive alphabetical order.
   void sortPackages([int Function(String a, String b)? compare]) {
-    packages.sort(compare ??
-        (String a, String b) {
-          // Based on how LicenseRegistry currently behaves, the first package
-          // returned is the end user application license. This should be
-          // presented first in the list. So here we make sure that first package
-          // remains at the front regardless of alphabetical sorting.
-          if (a == firstPackage) {
-            return -1;
-          }
-          if (b == firstPackage) {
-            return 1;
-          }
-          return a.toLowerCase().compareTo(b.toLowerCase());
-        });
+    packages.sort(
+      compare ??
+          (String a, String b) {
+            // Based on how LicenseRegistry currently behaves, the first package
+            // returned is the end user application license. This should be
+            // presented first in the list. So here we make sure that first package
+            // remains at the front regardless of alphabetical sorting.
+            if (a == firstPackage) {
+              return -1;
+            }
+            if (b == firstPackage) {
+              return 1;
+            }
+            return a.toLowerCase().compareTo(b.toLowerCase());
+          },
+    );
   }
 }
 
@@ -315,7 +319,7 @@ class _DetailArguments {
   final List<LicenseEntry> licenseEntries;
 
   @override
-  bool operator ==(final Object other) {
+  bool operator ==(Object other) {
     if (other is _DetailArguments) {
       return other.packageName == packageName;
     }
@@ -376,26 +380,32 @@ class _PackageLicensePageState extends State<_PackageLicensePage> {
         return;
       }
       setState(() {
-        _licenses.add(const Padding(
-          padding: EdgeInsets.all(18.0),
-          child: Divider(),
-        ));
+        _licenses.add(
+          const Padding(
+            padding: EdgeInsets.all(18.0),
+            child: Divider(),
+          ),
+        );
         for (final LicenseParagraph paragraph in paragraphs) {
           if (paragraph.indent == LicenseParagraph.centeredIndent) {
-            _licenses.add(Padding(
-              padding: const EdgeInsets.only(top: 16.0),
-              child: Text(
-                paragraph.text,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
+            _licenses.add(
+              Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: Text(
+                  paragraph.text,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ));
+            );
           } else {
             assert(paragraph.indent >= 0);
-            _licenses.add(Padding(
-              padding: EdgeInsetsDirectional.only(top: 8.0, start: 16.0 * paragraph.indent),
-              child: Text(paragraph.text),
-            ));
+            _licenses.add(
+              Padding(
+                padding: EdgeInsetsDirectional.only(top: 8.0, start: 16.0 * paragraph.indent),
+                child: Text(paragraph.text),
+              ),
+            );
           }
         }
       });
@@ -531,7 +541,10 @@ typedef _MasterViewBuilder = Widget Function(BuildContext context, bool isLatera
 /// scrollController is provided when the page destination is the draggable
 /// sheet in the lateral UI. Otherwise, it is null.
 typedef _DetailPageBuilder = Widget Function(
-    BuildContext context, Object? arguments, ScrollController? scrollController);
+  BuildContext context,
+  Object? arguments,
+  ScrollController? scrollController,
+);
 
 /// Signature for the builder callback used by [_MasterDetailFlow.actionBuilder].
 ///
@@ -697,9 +710,11 @@ class _MasterDetailFlow extends StatefulWidget {
     pageOpener ??= context.findAncestorStateOfType<_MasterDetailFlowState>();
     assert(() {
       if (pageOpener == null && !nullOk) {
-        throw FlutterError('Master Detail operation requested with a context that does not include a Master Detail'
-            ' Flow.\nThe context used to open a detail page from the Master Detail Flow must be'
-            ' that of a widget that is a descendant of a Master Detail Flow widget.');
+        throw FlutterError(
+          'Master Detail operation requested with a context that does not include a Master Detail'
+          ' Flow.\nThe context used to open a detail page from the Master Detail Flow must be'
+          ' that of a widget that is a descendant of a Master Detail Flow widget.',
+        );
       }
       return true;
     }());
@@ -768,14 +783,16 @@ class _MasterDetailFlowState extends State<_MasterDetailFlow> implements _PageOp
       case _LayoutMode.lateral:
         return _lateralUI(context);
       case _LayoutMode.auto:
-        return LayoutBuilder(builder: (BuildContext context, BoxConstraints constraints) {
-          final double availableWidth = constraints.maxWidth;
-          if (availableWidth >= (widget.breakpoint ?? _materialWideDisplayThreshold)) {
-            return _lateralUI(context);
-          } else {
-            return _nestedUI(context);
-          }
-        });
+        return LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double availableWidth = constraints.maxWidth;
+            if (availableWidth >= (widget.breakpoint ?? _materialWideDisplayThreshold)) {
+              return _lateralUI(context);
+            } else {
+              return _nestedUI(context);
+            }
+          },
+        );
     }
   }
 
@@ -825,7 +842,8 @@ class _MasterDetailFlowState extends State<_MasterDetailFlow> implements _PageOp
           child: widget.masterPageBuilder != null
               ? widget.masterPageBuilder!(c, false)
               : _MasterPage(
-                  leading: widget.leading ??
+                  leading:
+                      widget.leading ??
                       (widget.automaticallyImplyLeading && Navigator.of(context).canPop()
                           ? NFBackButton(
                               onPressed: () => Navigator.of(context).pop(),
@@ -868,7 +886,7 @@ class _MasterDetailFlowState extends State<_MasterDetailFlow> implements _PageOp
   Widget _lateralUI(BuildContext context) {
     _builtLayout = _LayoutMode.lateral;
     return _MasterDetailScaffold(
-      actionBuilder: widget.actionBuilder ?? (_, __) => const <Widget>[],
+      actionBuilder: widget.actionBuilder ?? (_, _) => const <Widget>[],
       automaticallyImplyLeading: widget.automaticallyImplyLeading,
       centerTitle: widget.centerTitle,
       detailPageBuilder: (BuildContext context, Object? args, ScrollController? scrollController) =>
@@ -1110,10 +1128,9 @@ class _MasterDetailScaffoldState extends State<_MasterDetailScaffold> implements
 
 class _DetailView extends StatelessWidget {
   const _DetailView({
-    required _DetailPageBuilder builder,
-    Object? arguments,
-  })  : _builder = builder,
-        _arguments = arguments;
+    required this._builder,
+    this._arguments,
+  });
 
   final _DetailPageBuilder _builder;
   final Object? _arguments;

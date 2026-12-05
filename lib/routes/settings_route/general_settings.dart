@@ -1,5 +1,5 @@
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GeneralSettingsRoute extends StatefulWidget {
   const GeneralSettingsRoute({super.key});
