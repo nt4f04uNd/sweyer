@@ -5,6 +5,7 @@ export 'selection_route.dart';
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide LicensePage;
 import 'package:equatable/equatable.dart';
 import 'package:sweyer/routes/settings_route/general_settings.dart';
@@ -303,6 +304,19 @@ class AppRouter extends RouterDelegate<AppRoutes<Object?>>
   Future<void> setNewRoutePath(AppRoutes configuration) async {}
 
   @override
+  Future<bool> popRoute() async {
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) {
+      return false;
+    }
+    if (navigator.canPop()) {
+      return navigator.maybePop();
+    }
+    await SystemNavigator.pop();
+    return true;
+  }
+
+  @override
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey();
 
   final GlobalKey<OverlayState> artOverlayKey = GlobalKey();
@@ -523,6 +537,15 @@ class HomeRouter extends RouterDelegate<HomeRoutes<Object?>>
 
   @override
   Future<void> setNewRoutePath(HomeRoutes configuration) async {}
+
+  @override
+  Future<bool> popRoute() {
+    final navigator = navigatorKey.currentState;
+    if (navigator == null || !navigator.canPop()) {
+      return Future.value(false);
+    }
+    return navigator.maybePop();
+  }
 
   final tabsRouteKey = GlobalKey<TabsRouteState>();
 

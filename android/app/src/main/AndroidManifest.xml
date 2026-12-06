@@ -13,7 +13,6 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:requestLegacyExternalStorage="true"
-        android:enableOnBackInvokedCallback="false"
         android:resizeableActivity="false">
         <activity
             android:name=".MainActivity"
