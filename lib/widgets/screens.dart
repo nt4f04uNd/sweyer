@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
 /// The screen that contains the text message and the widget slot.
@@ -35,7 +35,7 @@ class CenterContentScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 15.0),
                 child: widget,
-              )
+              ),
             ],
           ),
           Positioned(

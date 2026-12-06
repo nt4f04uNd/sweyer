@@ -1,5 +1,5 @@
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Component to show artist, or automatically show `Unknown artist` instead of `<unknown>`
 class ArtistWidget extends StatelessWidget {

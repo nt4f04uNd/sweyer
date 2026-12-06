@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/constants.dart' as constants;
 
 export 'artist_content_route.dart';
@@ -74,13 +74,14 @@ class _InitialRouteState extends State<InitialRoute> {
                       );
                     }
                     return StreamBuilder<bool>(
-                        stream: ThemeControl.instance.themeChanging,
-                        builder: (context, snapshot) {
-                          if (snapshot.data == true) {
-                            return const SizedBox.shrink();
-                          }
-                          return const Home();
-                        });
+                      stream: ThemeControl.instance.themeChanging,
+                      builder: (context, snapshot) {
+                        if (snapshot.data == true) {
+                          return const SizedBox.shrink();
+                        }
+                        return const Home();
+                      },
+                    );
                   },
                 );
               }
