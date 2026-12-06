@@ -328,7 +328,7 @@ class SearchPage extends Page<void> {
   }
 }
 
-class SearchPageRoute extends RouteTransition<SearchPage> {
+class SearchPageRoute extends RouteTransition<void> {
   SearchPageRoute({
     required this.child,
     super.settings,

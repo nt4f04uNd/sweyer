@@ -281,6 +281,25 @@ void main() {
     });
   });
 
+  testWidgets('system back closes search before exiting the app', (WidgetTester tester) async {
+    await tester.runAppTest(() async {
+      final SystemChannelObserver systemObserver = SystemChannelObserver(tester);
+      HomeRouter.instance.goto(
+        HomeRoutes.search.withArguments(
+          SearchArguments(openKeyboard: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchRoute), findsOneWidget);
+
+      await AppRouter.instance.navigatorKey.currentState!.maybePop();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SearchRoute), findsNothing);
+      expect(systemObserver.closeRequests, 0);
+    });
+  });
+
   group('app does not overlap the track panel and the tab bar', () {
     testWidgets('for the normal text scale', (WidgetTester tester) async {
       await tester.runAppTest(() async {
