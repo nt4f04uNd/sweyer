@@ -65,12 +65,6 @@ class Playlist extends PersistentQueue with DuplicatingSongOriginMixin implement
     return found;
   }
 
-  /// Returns content URI of the first item in the album.
-  String get firstSong {
-    final song = ContentControl.instance.state.allSongs.songs.firstWhere((el) => el.albumId == id);
-    return song.contentUri;
-  }
-
   Playlist({
     required super.id,
     required this.filesystemPath,
