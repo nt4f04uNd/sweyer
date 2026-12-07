@@ -191,7 +191,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
 
 SPEC CHECKSUMS:
-  audio_service: aa99a6ba2ae7565996015322b0bb024e1d25c6fd
+  audio_service: 63dc0985b2bbbfab3c8ad6748fd934b7ec90f9b5
   audio_session: 9bb7f6c970f21241b19f5a3658097ae459681ba0
   cloud_functions: c0c465cbb060171e8f5f2bf9c6e37035fcbf7b6c
   device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
