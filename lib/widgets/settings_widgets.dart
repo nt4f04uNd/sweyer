@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Creates a setting item with [title], [description] and [content] sections
 class SettingItem extends StatelessWidget {
@@ -42,7 +42,7 @@ class SettingItem extends StatelessWidget {
                   title,
                   style: const TextStyle(fontSize: 16.0),
                 ),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
           ),
@@ -58,7 +58,7 @@ class SettingItem extends StatelessWidget {
               ),
             ),
           //******** Content ********
-          content
+          content,
         ],
       ),
     );
