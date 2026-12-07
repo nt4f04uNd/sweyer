@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart' hide showBottomSheet, showGeneralDialog, showModalBottomSheet;
+import 'package:material_ui/material_ui.dart' hide showBottomSheet, showGeneralDialog, showModalBottomSheet;
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:collection/collection.dart';
 
@@ -40,10 +40,14 @@ class ShowFunctions extends NFShowFunctions {
     String query = '',
     bool openKeyboard = true,
   }) {
-    HomeRouter.of(context).goto(HomeRoutes.search.withArguments(SearchArguments(
-      query: query,
-      openKeyboard: openKeyboard,
-    )));
+    HomeRouter.of(context).goto(
+      HomeRoutes.search.withArguments(
+        SearchArguments(
+          query: query,
+          openKeyboard: openKeyboard,
+        ),
+      ),
+    );
   }
 
   /// Shows a dialog to create a playlist.

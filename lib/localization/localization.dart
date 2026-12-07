@@ -1,6 +1,6 @@
 export 'package:sweyer/localization/generated/app_localizations.dart';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sweyer/sweyer.dart';
 
 /// Gets [AppLocalizations].
