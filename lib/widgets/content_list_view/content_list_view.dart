@@ -6,7 +6,7 @@ export 'list_header.dart';
 export 'persistent_queue_tile.dart';
 export 'song_tile.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 import 'package:sweyer/sweyer.dart';
 
@@ -203,42 +203,48 @@ class ContentListView<T extends Content> extends StatelessWidget {
   }) {
     return MultiSliver(
       children: [
-        if (leading != null) leading,
-        Builder(builder: (context) {
-          return SliverFixedExtentList(
-            itemExtent: ContentTile.getHeight(contentType, context),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final item = list[index];
-                final child = ContentTile(
-                  contentType: contentType,
-                  content: item,
-                  selectionIndex: selectionIndexMapper != null ? selectionIndexMapper(index) : index,
-                  selected: selectedTest != null
-                      ? selectedTest(index)
-                      : selectionController?.data.contains(SelectionEntry<T>.fromContent(
-                            content: item,
-                            index: index,
-                            context: context,
-                          )) ??
-                          false,
-                  longPressSelectionGestureEnabled: longPressSelectionGestureEnabledTest?.call(index) ?? true,
-                  handleTapInSelection: handleTapInSelectionTest?.call(index) ?? true,
-                  selectionController: selectionController,
-                  trailing: itemTrailingBuilder?.call(context, index),
-                  current: currentTest?.call(index),
-                  onTap: onItemTap == null ? null : () => onItemTap(index),
-                  backgroundColor: backgroundColorBuilder == null ? Colors.transparent : backgroundColorBuilder(index),
-                  enableDefaultOnTap: enableDefaultOnTap,
-                  songTileVariant: songTileVariant,
-                  songTileClickBehavior: songTileClickBehavior,
-                );
-                return itemBuilder?.call(context, index, child) ?? child;
-              },
-              childCount: list.length,
-            ),
-          );
-        }),
+        ?leading,
+        Builder(
+          builder: (context) {
+            return SliverFixedExtentList(
+              itemExtent: ContentTile.getHeight(contentType, context),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final item = list[index];
+                  final child = ContentTile(
+                    contentType: contentType,
+                    content: item,
+                    selectionIndex: selectionIndexMapper != null ? selectionIndexMapper(index) : index,
+                    selected: selectedTest != null
+                        ? selectedTest(index)
+                        : selectionController?.data.contains(
+                                SelectionEntry<T>.fromContent(
+                                  content: item,
+                                  index: index,
+                                  context: context,
+                                ),
+                              ) ??
+                              false,
+                    longPressSelectionGestureEnabled: longPressSelectionGestureEnabledTest?.call(index) ?? true,
+                    handleTapInSelection: handleTapInSelectionTest?.call(index) ?? true,
+                    selectionController: selectionController,
+                    trailing: itemTrailingBuilder?.call(context, index),
+                    current: currentTest?.call(index),
+                    onTap: onItemTap == null ? null : () => onItemTap(index),
+                    backgroundColor: backgroundColorBuilder == null
+                        ? Colors.transparent
+                        : backgroundColorBuilder(index),
+                    enableDefaultOnTap: enableDefaultOnTap,
+                    songTileVariant: songTileVariant,
+                    songTileClickBehavior: songTileClickBehavior,
+                  );
+                  return itemBuilder?.call(context, index, child) ?? child;
+                },
+                childCount: list.length,
+              ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -257,7 +263,7 @@ class ContentListView<T extends Content> extends StatelessWidget {
     Key? key,
     required ContentType<T> contentType,
     required List<T> list,
-    required ReorderCallback onReorder,
+    required ReorderCallback onReorderItem,
     bool reorderingEnabled = true,
     _ItemBuilder? itemBuilder,
     IndexedWidgetBuilder? itemTrailingBuilder,
@@ -276,12 +282,12 @@ class ContentListView<T extends Content> extends StatelessWidget {
   }) {
     return MultiSliver(
       children: [
-        if (leading != null) leading,
+        ?leading,
         SliverReorderableList(
           // TODO: itemExtent is broken https://github.com/flutter/flutter/issues/84901
           // itemExtent: ContentTile.getHeight<T>(contentType),
           itemCount: list.length,
-          onReorder: onReorder,
+          onReorderItem: onReorderItem,
           itemBuilder: (context, index) {
             final theme = Theme.of(context);
             final item = list[index];
@@ -295,12 +301,14 @@ class ContentListView<T extends Content> extends StatelessWidget {
                 selectionIndex: selectionIndexMapper != null ? selectionIndexMapper(index) : index,
                 selected: selectedTest != null
                     ? selectedTest(index)
-                    : selectionController?.data.contains(SelectionEntry<T>.fromContent(
-                          content: item,
-                          index: index,
-                          context: context,
-                        )) ??
-                        false,
+                    : selectionController?.data.contains(
+                            SelectionEntry<T>.fromContent(
+                              content: item,
+                              index: index,
+                              context: context,
+                            ),
+                          ) ??
+                          false,
                 longPressSelectionGestureEnabled:
                     longPressSelectionGestureEnabledTest?.call(index) ?? !reorderingEnabled,
                 handleTapInSelection: handleTapInSelectionTest?.call(index) ?? !reorderingEnabled,

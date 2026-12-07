@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:theme_tailor_annotation/theme_tailor_annotation.dart';
 
@@ -51,8 +51,8 @@ class SystemUiTheme extends ThemeExtension<SystemUiTheme> with _$SystemUiThemeTa
   /// Theme for the modal dialog that is displayed over [grey].
   @override
   SystemUiOverlayStyle get modalOverGrey => modal.copyWith(
-        systemNavigationBarColor: modalOverGreySystemNavigationBarColor,
-      );
+    systemNavigationBarColor: modalOverGreySystemNavigationBarColor,
+  );
 
   static final SystemUiOverlayStyle _lightBaseStyle = SystemUiOverlayStyle(
     systemNavigationBarColor: Colors.white,

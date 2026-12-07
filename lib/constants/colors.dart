@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 abstract class AppColors {
   static const Color deepPurpleAccent = Color(0xFF7c4dff);
