@@ -1,5 +1,5 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 @visibleForTesting
 FirebaseCrashlytics? crashlytics;
@@ -11,25 +11,23 @@ Future<void> reportErrorToFirebase(
   StackTrace? stack, {
   dynamic reason,
   Iterable<Object> information = const [],
-}) =>
-    _getCrashlytics().recordError(
-      exception,
-      stack,
-      reason: reason,
-      fatal: false,
-      printDetails: true,
-    );
+}) => _getCrashlytics().recordError(
+  exception,
+  stack,
+  reason: reason,
+  fatal: false,
+  printDetails: true,
+);
 
 Future<void> reportFatalErrorToFirebase(
   dynamic exception,
   StackTrace? stack, {
   dynamic reason,
   Iterable<Object> information = const [],
-}) =>
-    _getCrashlytics().recordError(
-      exception,
-      stack,
-      reason: reason,
-      fatal: true,
-      printDetails: true,
-    );
+}) => _getCrashlytics().recordError(
+  exception,
+  stack,
+  reason: reason,
+  fatal: true,
+  printDetails: true,
+);

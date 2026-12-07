@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
 class SelectionRoute extends StatefulWidget {
@@ -50,10 +50,12 @@ class _SelectionRouteState extends State<SelectionRoute> {
                             setState(() {
                               settingsOpened = true;
                             });
-                            await nestedHomeRouter.navigatorKey.currentState!.push(StackFadeRouteTransition(
-                              child: Builder(builder: (context) => settingsPageBuilder(context)),
-                              transitionSettings: AppRouter.instance.transitionSettings.greyDismissible,
-                            ));
+                            await nestedHomeRouter.navigatorKey.currentState!.push(
+                              StackFadeRouteTransition(
+                                child: Builder(builder: (context) => settingsPageBuilder(context)),
+                                transitionSettings: AppRouter.instance.transitionSettings.greyDismissible,
+                              ),
+                            );
                             if (mounted) {
                               setState(() {
                                 settingsOpened = false;

@@ -9,7 +9,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -17,16 +16,13 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 class MockJustAudio with MockPlatformInterfaceMixin implements JustAudioPlatform {
   MockAudioPlayer? mostRecentPlayer;
   final _players = <String, MockAudioPlayer>{};
-  final TestWidgetsFlutterBinding binding;
-
-  MockJustAudio(this.binding);
 
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async {
     if (_players.containsKey(request.id)) {
       throw PlatformException(code: "error", message: "Platform player ${request.id} already exists");
     }
-    final player = MockAudioPlayer(request, binding);
+    final player = MockAudioPlayer(request);
     _players[request.id] = player;
     mostRecentPlayer = player;
     return player;
@@ -102,11 +98,8 @@ class MockAudioPlayer extends AudioPlayerPlatform {
   var _speed = 1.0;
   Completer<dynamic>? _playCompleter;
   Timer? _playTimer;
-  final TestWidgetsFlutterBinding binding;
 
-  MockAudioPlayer(InitRequest request, this.binding)
-      : audioLoadConfiguration = request.audioLoadConfiguration,
-        super(request.id);
+  MockAudioPlayer(InitRequest request) : audioLoadConfiguration = request.audioLoadConfiguration, super(request.id);
 
   @override
   Stream<PlayerDataMessage> get playerDataMessageStream => StreamController<PlayerDataMessage>().stream;
@@ -140,10 +133,6 @@ class MockAudioPlayer extends AudioPlayerPlatform {
     }
     _audioSource = audioSource;
     _index = request.initialIndex ?? 0;
-    if (binding.inTest) {
-      // Simulate loading time.
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
     _setPosition(request.initialPosition ?? Duration.zero);
     _processingState = ProcessingStateMessage.ready;
     _broadcastPlaybackEvent();
@@ -204,7 +193,8 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 
   @override
   Future<SetAutomaticallyWaitsToMinimizeStallingResponse> setAutomaticallyWaitsToMinimizeStalling(
-      SetAutomaticallyWaitsToMinimizeStallingRequest request) async {
+    SetAutomaticallyWaitsToMinimizeStallingRequest request,
+  ) async {
     return SetAutomaticallyWaitsToMinimizeStallingResponse();
   }
 
@@ -277,29 +267,31 @@ class MockAudioPlayer extends AudioPlayerPlatform {
       // Not sure why this cast is necessary...
       url = (_audioSource! as UriAudioSourceMessage).uri.toString();
     }
-    eventController.add(PlaybackEventMessage(
-      processingState: _processingState,
-      updatePosition: _updatePosition,
-      updateTime: _updateTime,
-      bufferedPosition: _position,
-      icyMetadata: IcyMetadataMessage(
-        headers: IcyHeadersMessage(
-          url: url,
-          genre: 'Genre',
-          metadataInterval: 3,
-          bitrate: 100,
-          isPublic: true,
-          name: 'name',
+    eventController.add(
+      PlaybackEventMessage(
+        processingState: _processingState,
+        updatePosition: _updatePosition,
+        updateTime: _updateTime,
+        bufferedPosition: _position,
+        icyMetadata: IcyMetadataMessage(
+          headers: IcyHeadersMessage(
+            url: url,
+            genre: 'Genre',
+            metadataInterval: 3,
+            bitrate: 100,
+            isPublic: true,
+            name: 'name',
+          ),
+          info: IcyInfoMessage(
+            title: 'title',
+            url: url,
+          ),
         ),
-        info: IcyInfoMessage(
-          title: 'title',
-          url: url,
-        ),
+        duration: _duration,
+        currentIndex: _index,
+        androidAudioSessionId: null,
       ),
-      duration: _duration,
-      currentIndex: _index,
-      androidAudioSessionId: null,
-    ));
+    );
   }
 
   Duration get _position {
@@ -320,8 +312,9 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 
   @override
   Future<SetCanUseNetworkResourcesForLiveStreamingWhilePausedResponse>
-      setCanUseNetworkResourcesForLiveStreamingWhilePaused(
-          SetCanUseNetworkResourcesForLiveStreamingWhilePausedRequest request) async {
+  setCanUseNetworkResourcesForLiveStreamingWhilePaused(
+    SetCanUseNetworkResourcesForLiveStreamingWhilePausedRequest request,
+  ) async {
     return SetCanUseNetworkResourcesForLiveStreamingWhilePausedResponse();
   }
 
@@ -337,13 +330,15 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 
   @override
   Future<AndroidLoudnessEnhancerSetTargetGainResponse> androidLoudnessEnhancerSetTargetGain(
-      AndroidLoudnessEnhancerSetTargetGainRequest request) async {
+    AndroidLoudnessEnhancerSetTargetGainRequest request,
+  ) async {
     return AndroidLoudnessEnhancerSetTargetGainResponse();
   }
 
   @override
   Future<AndroidEqualizerGetParametersResponse> androidEqualizerGetParameters(
-      AndroidEqualizerGetParametersRequest request) async {
+    AndroidEqualizerGetParametersRequest request,
+  ) async {
     return AndroidEqualizerGetParametersResponse(
       parameters: AndroidEqualizerParametersMessage(
         minDecibels: 0.0,
@@ -364,7 +359,8 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 
   @override
   Future<AndroidEqualizerBandSetGainResponse> androidEqualizerBandSetGain(
-      AndroidEqualizerBandSetGainRequest request) async {
+    AndroidEqualizerBandSetGainRequest request,
+  ) async {
     return AndroidEqualizerBandSetGainResponse();
   }
 
@@ -375,18 +371,3 @@ class MockAudioPlayer extends AudioPlayerPlatform {
 }
 
 final byteRangeData = List.generate(200, (i) => i);
-
-class TestStreamAudioSource extends StreamAudioSource {
-  TestStreamAudioSource({super.tag});
-
-  @override
-  Future<StreamAudioResponse> request([int? start, int? end]) async {
-    return StreamAudioResponse(
-      contentType: 'audio/mock',
-      stream: Stream.value(byteRangeData.sublist(start ?? 0, end)),
-      contentLength: (end ?? byteRangeData.length) - (start ?? 0),
-      offset: start ?? 0,
-      sourceLength: byteRangeData.length,
-    );
-  }
-}
