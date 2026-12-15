@@ -78,10 +78,10 @@ packages:
     description:
       path: audio_service
       ref: sweyer
-      resolved-ref: "469a0ba9bd7d1722af18f0e40cca74a728d6532d"
+      resolved-ref: "8c9af0c306bcfecdd7d98aa17b6376edffafdf3d"
       url: "https://github.com/nt4f04uNd/audio_service"
     source: git
-    version: "0.18.18"
+    version: "0.18.19"
   audio_service_platform_interface:
     dependency: transitive
     description:
