@@ -29,10 +29,10 @@ packages:
     dependency: "direct main"
     description:
       name: android_content_provider
-      sha256: "992552642553e25b97a9953797058f8c3476a22700f0fa0cac6fbf4dcdc17d86"
+      sha256: "67ebc613b67a61499312cb825512373bc5839d75478266414159e3946af12fa9"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2"
+    version: "0.5.3"
   animations:
     dependency: "direct main"
     description:
