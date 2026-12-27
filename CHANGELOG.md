@@ -2,7 +2,7 @@
 [@ernince]: https://github.com/ernince
 
 ## Unreleased
-* Update to Flutter 3.50.1
+* Update to Flutter 3.50.4
 * Now requires Android 7.0 or newer
 * Add iOS support
 * Fix track favourite filter not applying to queue
