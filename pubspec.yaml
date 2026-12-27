@@ -45,11 +45,7 @@ dependencies:
   flutter_cache_manager: ^3.5.0
   clock: ^1.1.0
   styled_text: ^10.0.0
-#  android_content_provider: ^0.6.0 # TODO: Remove the git override below
-  android_content_provider:
-    git:
-      url: https://github.com/Abestanis/android_content_provider
-      ref: update/flutter
+  android_content_provider: ^0.6.0
   collection: ^1.16.0
   theme_tailor_annotation: ^4.0.2
   riverpod: ^3.3.2
@@ -59,7 +55,7 @@ dependencies:
   freezed_annotation: ^3.0.0
   json_annotation: ^4.7.0
   memoize: ^3.0.0
-  home_widget: ^0.10.0
+  home_widget: ^0.11.0
 
   # quick_actions: ^0.6.0 # TODO: quick actions are blocked on https://github.com/ryanheise/audio_service/issues/671
 
@@ -77,25 +73,16 @@ dependencies:
     # path: C:/dev/projects/native/audio_service/audio_service
     # path: /Users/nt4f04und/dev/prj/audio_service/audio_service
 
-#    git: # TODO: Restore this and remove the overwrite below
-#      url: https://github.com/nt4f04uNd/audio_service
-#      ref: sweyer
-#      path: audio_service
     git:
-      url: https://github.com/Abestanis/audio_service
-      ref: update/upstream
+      url: https://github.com/nt4f04uNd/audio_service
+      ref: sweyer
       path: audio_service
   nt4f04unds_widgets:
     # path: c:/dev/projects/native/nt4f04unds_widgets/
     # path: /Users/nt4f04und/dev/prj/nt4f04unds_widgets
-
-# TODO: Revert back
-#    git:
-#      url: https://github.com/nt4f04uNd/nt4f04unds_widgets
-#      ref: 7.0.0
     git:
-      url: https://github.com/Abestanis/nt4f04unds_widgets
-      ref: update/flutter
+      url: https://github.com/nt4f04uNd/nt4f04unds_widgets
+      ref: 8.0.0
 
   sweyer_plugin:
     path: sweyer_plugin
