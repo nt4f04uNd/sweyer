@@ -4,7 +4,7 @@ PODS:
     - FlutterMacOS
   - audio_session (0.0.1):
     - Flutter
-  - cloud_functions (7.1.0):
+  - cloud_functions (7.2.0):
     - Firebase/Functions (= 12.19.0)
     - firebase_core
     - Flutter
@@ -18,10 +18,10 @@ PODS:
   - Firebase/Functions (12.19.0):
     - Firebase/CoreOnly
     - FirebaseFunctions (~> 12.19.0)
-  - firebase_core (5.2.0):
+  - firebase_core (5.3.0):
     - Firebase/CoreOnly (= 12.19.0)
     - Flutter
-  - firebase_crashlytics (6.1.0):
+  - firebase_crashlytics (6.2.0):
     - Firebase/Crashlytics (= 12.19.0)
     - firebase_core
     - Flutter
@@ -193,11 +193,11 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   audio_service: 63dc0985b2bbbfab3c8ad6748fd934b7ec90f9b5
   audio_session: 9bb7f6c970f21241b19f5a3658097ae459681ba0
-  cloud_functions: c0c465cbb060171e8f5f2bf9c6e37035fcbf7b6c
+  cloud_functions: 2d4c863292ea79c44496b9907aa82eeb31cbafc3
   device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
   Firebase: 7ca191e43724142f79fae653547b3382c45413cc
-  firebase_core: 256316c0987b8743ab8a2169abcf42f83c16a810
-  firebase_crashlytics: 88eae7ca604190d6998ac337de8379e7e20e0918
+  firebase_core: a94aac5fe8a80a394643754b78d9c553498efe8e
+  firebase_crashlytics: 179a4de1817b90ae10e383cbb4575674a534b0b1
   FirebaseAppCheckInterop: bd4b791ffaed7ae719304af6369d243ddee5e4a0
   FirebaseAuthInterop: f1ad187a0052276ad49a990538accfdf36fc595d
   FirebaseCore: ab948de5d99e69aeed3cd6f5ace263ce795b2559
