@@ -208,12 +208,7 @@ class _AppState extends State<App> with TickerProviderStateMixin {
                   color: theme.colorScheme.primary,
                   supportedLocales: constants.Config.supportedLocales,
                   scrollBehavior: _ScrollBehavior(),
-                  localizationsDelegates: [
-                    // TODO: Switch this back to AppLocalizations.localizationsDelegates when a Flutter version
-                    //       with https://github.com/flutter/flutter/issues/191072 is released
-                    AppLocalizations.delegate,
-                    ...GlobalMaterialLocalizations.delegates,
-                  ],
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
                   routerDelegate: AppRouter.instance,
                   routeInformationParser: AppRouteInformationParser(),
                 ),
