@@ -6,6 +6,7 @@
 * Now requires Android 7.0 or newer
 * Add iOS support
 * Fix track favourite filter not applying to queue
+* Added Vietnamese translation by @khac88 in https://github.com/nt4f04uNd/sweyer/pull/487
 
 ## 1.0.14
 
