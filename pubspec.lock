@@ -506,10 +506,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_sticky_header
-      sha256: "62fe8f8602d294617c5a2ea91b0d9fcdb011747e73481182ffbff3ff8acef7b7"
+      sha256: "8fb1098d181fda9cdf5f61744dc5dcca79f2e0a9601cc4090f38c465cfd36539"
       url: "https://pub.dev"
     source: hosted
-    version: "0.11.0"
+    version: "0.11.1"
   flutter_test:
     dependency: "direct dev"
     description: flutter
