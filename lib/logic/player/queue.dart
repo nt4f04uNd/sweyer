@@ -140,9 +140,19 @@ class Queue implements _QueueOperations<Song> {
     return byId.getIndex(song.id);
   }
 
-  // Different playlists in a combined queue can reuse the same song IDs.
+  // A standalone song and a playlist entry can share an ID. A null origin identifies the standalone song.
   int _indexOfEntry(Song song) {
-    return songs.indexWhere((entry) => entry.id == song.id && (song.origin == null || entry.origin == song.origin));
+    return songs.indexWhere((entry) => entry.id == song.id && entry.origin == song.origin);
+  }
+
+  int _indexOfPlayingSong(Song song) {
+    final index = _indexOfEntry(song);
+    if (index != -1) {
+      return index;
+    }
+    // The audio service may keep a song from the previous queue or supply one without an origin.
+    // Only use its ID if it identifies a single entry in this queue.
+    return songs.indexed.where((entry) => entry.$2.id == song.id).singleOrNull?.$1 ?? -1;
   }
 
   @override
@@ -280,7 +290,7 @@ class QueuesState {
   Queue get _queue => _pool[PoolQueueType.queue]!;
   Queue get _shuffledQueue => _pool[PoolQueueType.shuffled]!;
 
-  /// Removes the same entry from both orders without reshuffling the remaining songs.
+  /// Removes the selected entry from the active queue and, when shuffled, the original queue.
   Song _removeAt(int index) {
     final song = current.removeAt(index);
     if (shuffled) {
@@ -596,7 +606,7 @@ class QueueControl extends Control {
     setQueue(type: contains ? null : QueueType.arbitrary);
   }
 
-  /// Removes [song] from both queue orders, preserving shuffle mode.
+  /// Removes [song] from the original and shuffled queues, preserving shuffle mode.
   ///
   /// Returns false if the song isn't queued. Removing the last song calls [resetQueueAsFallback].
   bool removeFromQueue(Song song) {
@@ -608,17 +618,18 @@ class QueueControl extends Control {
     return true;
   }
 
-  /// Removes the song at [index] in the current order from both queue orders.
+  /// Removes the song at [index] in the current queue, preserving shuffle mode.
   ///
   /// Removing the last song calls [resetQueueAsFallback].
   Song? removeFromQueueAt(int index) {
     final current = state.current;
+    RangeError.checkValidIndex(index, current.songs);
     if (current.length == 1) {
       final song = current.songs.first;
       resetQueueAsFallback();
       return song;
     }
-    if (index == current._indexOfEntry(PlaybackControl.instance.currentSong)) {
+    if (index == current._indexOfPlayingSong(PlaybackControl.instance.currentSong)) {
       PlayerManager.instance.pause();
       PlayerManager.instance.setSong(current.getNextAt(index));
     }
@@ -627,7 +638,7 @@ class QueueControl extends Control {
     return song;
   }
 
-  /// Removes the songs at [indexes] in the current order from both queue orders.
+  /// Removes the songs at [indexes] in the current queue, preserving shuffle mode.
   ///
   /// Removing all songs calls [resetQueueAsFallback].
   ///
@@ -636,11 +647,15 @@ class QueueControl extends Control {
     if (indexes.isEmpty) {
       return;
     }
+    final current = state.current;
     final sortedIndexes = indexes.toSet().toList()..sort();
-    if (sortedIndexes.length >= state.current.length) {
+    // Validate the entire selection before mutating either queue.
+    RangeError.checkValidIndex(sortedIndexes.first, current.songs);
+    RangeError.checkValidIndex(sortedIndexes.last, current.songs);
+    if (sortedIndexes.length == current.length) {
       resetQueueAsFallback();
     } else {
-      final containsCurrent = sortedIndexes.contains(state.current._indexOfEntry(PlaybackControl.instance.currentSong));
+      final containsCurrent = sortedIndexes.contains(current._indexOfPlayingSong(PlaybackControl.instance.currentSong));
       if (containsCurrent) {
         PlayerManager.instance.pause();
       }

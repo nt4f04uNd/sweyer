@@ -577,6 +577,8 @@ class _ContentTabState extends State<_ContentTab>
                                                             ? QueueType.favouriteAlbums
                                                             : QueueType.allAlbums,
                                                         songs: ContentUtils.joinSongOrigins(list as List<Album>),
+                                                        modified: false,
+                                                        shuffled: false,
                                                       );
                                                       break;
                                                     case ContentType.playlist:
@@ -585,6 +587,8 @@ class _ContentTabState extends State<_ContentTab>
                                                             ? QueueType.favouritePlaylists
                                                             : QueueType.allPlaylists,
                                                         songs: ContentUtils.joinSongOrigins(list as List<Playlist>),
+                                                        modified: false,
+                                                        shuffled: false,
                                                       );
                                                       break;
                                                     case ContentType.artist:
@@ -593,6 +597,8 @@ class _ContentTabState extends State<_ContentTab>
                                                             ? QueueType.favouriteArtists
                                                             : QueueType.allArtists,
                                                         songs: ContentUtils.joinSongOrigins(list as List<Artist>),
+                                                        modified: false,
+                                                        shuffled: false,
                                                       );
                                                       break;
                                                   }

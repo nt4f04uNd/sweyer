@@ -512,9 +512,18 @@ class AudioHandler extends BaseAudioHandler with SeekHandler, WidgetsBindingObse
 
   @override
   Future<void> removeQueueItem(MediaItem mediaItem) async {
-    QueueControl.instance.removeFromQueue(
-      ContentControl.instance.state.allSongs.byId.get(int.parse(mediaItem.id))!,
-    );
+    final control = QueueControl.instance;
+    final id = int.parse(mediaItem.id);
+    final song = ContentControl.instance.state.allSongs.byId.get(id);
+    if (song != null && control.removeFromQueue(song)) {
+      return;
+    }
+
+    // Media items carry no playlist origin. Fall back to the ID only for these external requests.
+    final index = control.state.current.byId.getIndex(id);
+    if (index != -1) {
+      control.removeFromQueueAt(index);
+    }
   }
 
   @override

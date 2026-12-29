@@ -100,6 +100,58 @@ void main() {
     expect(control.state.current.songs.first.origin, first.origin);
   });
 
+  test('Removing a library song keeps the playing playlist copy with the same ID', () {
+    final playlistCopy = playlistWith(songIds: [0]).songs.single;
+    control.setQueue(
+      type: QueueType.arbitrary,
+      shuffled: true,
+      shuffleFrom: [songs[0], playlistCopy, songs[1]],
+      songs: [playlistCopy, songs[1], songs[0]],
+    );
+    PlaybackControl.instance.changeSong(playlistCopy);
+
+    expect(control.removeFromQueue(songs[0]), isTrue);
+    expect(PlaybackControl.instance.currentSong, same(playlistCopy));
+    expect(control.state.current.songs.first, same(playlistCopy));
+    control.setQueue(shuffled: false);
+    expect(control.state.current.songs.first, same(playlistCopy));
+  });
+
+  test('Removing by index matches a null origin in the original queue, even across copies', () {
+    final playlistCopy = playlistWith(songIds: [1]).songs.single;
+    control.setQueue(
+      type: QueueType.allPlaylists,
+      shuffled: true,
+      shuffleFrom: [playlistCopy, songs[2], songs[1], songs[0]],
+      songs: [songs[1].copyWith(), songs[0], playlistCopy.copyWith(), songs[2]],
+    );
+
+    control.removeFromQueueAt(0);
+    expectQueueOrders([0, 1, 2], [1, 2, 0]);
+    expect(control.state.current.songs.first.origin, playlistCopy.origin);
+  });
+
+  test('Removing a playlist entry recognises a playing media item without an origin', () async {
+    final playlist = playlistWith(songIds: [2, 0, 1]);
+    control.setOriginQueue(origin: playlist, songs: playlist.songs);
+    // The media browser supplies the library song, while the queue contains the playlist entry.
+    PlaybackControl.instance.changeSong(songs[0]);
+    control.removeFromQueueAt(1);
+
+    await PlayerManager.instance.processingStateStream.firstWhere((state) => state == ProcessingState.ready);
+    expect(PlaybackControl.instance.currentSong, songs[1]);
+  });
+
+  test('Invalid indices leave the entire shuffled queue untouched', () {
+    setShuffledQueue();
+    expect(() => control.removeAllFromQueueAt([-1, 2]), throwsRangeError);
+    expect(() => control.removeAllFromQueueAt([0, 1, 2, 3, 5]), throwsRangeError);
+    expect(control.state.current.songs.map((song) => song.id), [3, 0, 4, 1, 2]);
+    expect(control.state.modified, isFalse);
+    control.setQueue(shuffled: false);
+    expect(control.state.current.songs, songs);
+  });
+
   test('Removing the last shuffled song resets the queue to all songs', () async {
     control.setQueue(shuffled: true, shuffleFrom: [songs[1]], songs: [songs[1]]);
     PlaybackControl.instance.changeSong(songs[1]);
