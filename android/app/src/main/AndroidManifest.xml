@@ -12,6 +12,7 @@
         android:label="Sweyer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locale_config"
         android:requestLegacyExternalStorage="true"
         android:resizeableActivity="false">
         <activity

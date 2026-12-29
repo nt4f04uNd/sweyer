@@ -2,6 +2,7 @@
 [@ernince]: https://github.com/ernince
 
 ## Unreleased
+* Choose Sweyer's language in Android settings on Android 13 and newer
 * Update to Flutter 3.50.4
 * Now requires Android 7.0 or newer
 * Add iOS support
