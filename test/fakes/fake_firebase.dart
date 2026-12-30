@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 
-import '../observer/crashlytics.dart';
+import '../observer/error_reporter.dart';
 import '../test.dart';
 
 class FakeFirebaseApp extends MockFirebaseApp {
