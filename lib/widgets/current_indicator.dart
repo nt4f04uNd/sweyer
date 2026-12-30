@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:sweyer/sweyer.dart';
 
@@ -82,8 +83,8 @@ class _Value {
     this.height, [
     int? milliseconds,
     Curve? curve,
-  ])  : _milliseconds = milliseconds,
-        _curve = curve;
+  ]) : _milliseconds = milliseconds,
+       _curve = curve;
 
   final double height;
   final int? _milliseconds;

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:just_audio/just_audio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
 // I was just playing around with UI and saved this file for future use.
@@ -148,7 +148,7 @@ class _StandalonePlayerState extends State<_StandalonePlayer> with SingleTickerP
                         },
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -181,11 +181,13 @@ void _openStandalonePlayerRoute(BuildContext context) {
           curve: const Interval(0.0, 0.8, curve: Curves.easeOutCubic),
           reverseCurve: const Interval(0.0, 0.8, curve: Curves.easeInCubic),
         );
-        final routeScaleAnimation = Tween(begin: 0.87, end: 1.0).animate(CurvedAnimation(
-          parent: animation,
-          curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
-          reverseCurve: const Interval(0.3, 1.0, curve: Curves.easeInCubic),
-        ));
+        final routeScaleAnimation = Tween(begin: 0.87, end: 1.0).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
+            reverseCurve: const Interval(0.3, 1.0, curve: Curves.easeInCubic),
+          ),
+        );
         final routeFadeAnimation = CurvedAnimation(
           parent: animation,
           curve: const Interval(0.4, 1.0, curve: Curves.easeOutCubic),

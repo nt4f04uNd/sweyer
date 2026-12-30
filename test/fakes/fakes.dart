@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 export 'fake_player_interface_color_style/fake_player_interface_color_style.dart';
 export 'fake_backend.dart';

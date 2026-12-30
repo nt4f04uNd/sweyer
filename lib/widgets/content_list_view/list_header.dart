@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:sweyer/sweyer.dart';
 
@@ -28,10 +28,10 @@ class ListHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return DefaultTextStyle(
       style: DefaultTextStyle.of(context).style.copyWith(
-            fontSize: 16.0,
-            color: theme.hintColor,
-            fontWeight: FontWeight.w700,
-          ),
+        fontSize: 16.0,
+        color: theme.hintColor,
+        fontWeight: FontWeight.w700,
+      ),
       child: Container(
         color: color,
         padding: margin,
@@ -44,8 +44,8 @@ class ListHeader extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (leading != null) leading!,
-                      if (trailing != null) trailing!,
+                      ?leading,
+                      ?trailing,
                     ],
                   ),
                 ],
@@ -53,7 +53,7 @@ class ListHeader extends StatelessWidget {
             : Row(
                 children: [
                   if (leading != null) Expanded(child: leading!),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ],
               ),
       ),
@@ -79,10 +79,10 @@ class ContentListHeader<T extends Content> extends StatelessWidget {
     super.key,
     required this.contentType,
     required this.count,
-  })  : _onlyCount = true,
-        selectionController = null,
-        leading = null,
-        trailing = null;
+  }) : _onlyCount = true,
+       selectionController = null,
+       leading = null,
+       trailing = null;
 
   final ContentType<T> contentType;
 
@@ -155,7 +155,7 @@ class ContentListHeader<T extends Content> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (trailing != null) trailing!,
+                ?trailing,
                 Flexible(
                   child: _buildCount(l10n, textStyle),
                 ),
@@ -197,7 +197,7 @@ class ContentListHeader<T extends Content> extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (leading != null) leading!
+                  ?leading,
                 ],
               ),
             ),

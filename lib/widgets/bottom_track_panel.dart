@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:sweyer/sweyer.dart';
@@ -105,7 +105,7 @@ class TrackPanel extends StatelessWidget {
                               iconSize: 19.0,
                             ),
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),

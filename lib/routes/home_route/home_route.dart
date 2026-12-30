@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:sweyer/sweyer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/constants.dart' as constants;
 
 export 'artist_content_route.dart';
@@ -74,13 +75,14 @@ class _InitialRouteState extends State<InitialRoute> {
                       );
                     }
                     return StreamBuilder<bool>(
-                        stream: ThemeControl.instance.themeChanging,
-                        builder: (context, snapshot) {
-                          if (snapshot.data == true) {
-                            return const SizedBox.shrink();
-                          }
-                          return const Home();
-                        });
+                      stream: ThemeControl.instance.themeChanging,
+                      builder: (context, snapshot) {
+                        if (snapshot.data == true) {
+                          return const SizedBox.shrink();
+                        }
+                        return const Home();
+                      },
+                    );
                   },
                 );
               }
@@ -115,31 +117,44 @@ class HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: RouterDelegateProvider<HomeRouter>(
-        delegate: router,
-        child: BackButtonListener(
-          onBackButtonPressed: _onBackPressed,
-          child: Stack(
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(bottom: PlayerRoute.minimizedBottomInset(context)),
-                child: Router<HomeRoutes>(
-                  routerDelegate: router,
-                  routeInformationParser: HomeRouteInformationParser(),
-                  routeInformationProvider: HomeRouteInformationProvider(),
-                  backButtonDispatcher: _backButtonDispatcher,
+    return PopScope(
+      canPop: false, // This needs to be false otherwhise predictive back handling can bypass our back handlers
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: RouterDelegateProvider<HomeRouter>(
+          delegate: router,
+          child: BackButtonListener(
+            onBackButtonPressed: _onBackPressed,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(bottom: PlayerRoute.minimizedBottomInset(context)),
+                  child: NavigatorPopHandler(
+                    onPopWithResult: (_) => unawaited(_handleSystemBack()),
+                    child: Router<HomeRoutes>(
+                      routerDelegate: router,
+                      routeInformationParser: HomeRouteInformationParser(),
+                      routeInformationProvider: HomeRouteInformationProvider(),
+                      backButtonDispatcher: _backButtonDispatcher,
+                    ),
+                  ),
                 ),
-              ),
-              const PlayerRoute(),
-              Overlay(key: router.overlayKey),
-              const DrawerWidget(),
-            ],
+                const PlayerRoute(),
+                Overlay(key: router.overlayKey),
+                const DrawerWidget(),
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _handleSystemBack() async {
+    final handled = await _backButtonDispatcher.invokeCallback(Future.value(false));
+    if (!handled && !await _onBackPressed()) {
+      await SystemNavigator.pop();
+    }
   }
 
   Future<bool> _onBackPressed() async {
