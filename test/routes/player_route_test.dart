@@ -39,12 +39,30 @@ void main() {
         final nextButton = find.byIcon(Icons.skip_next_rounded);
         final seekRect = tester.getRect(seekbar);
         final buttonRect = tester.getRect(nextButton);
-        expect(find.byIcon(Icons.graphic_eq_rounded), findsOneWidget);
-        expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+        final bar = find.descendant(of: find.byType(PlayerRoute), matching: find.byType(TabBar));
+
+        void expectPlayerTabs() {
+          expect(bar, findsOneWidget);
+          for (final item in [
+            find.byIcon(Icons.graphic_eq_rounded),
+            find.byIcon(Icons.playlist_play_rounded),
+            find.text(l10n.playerTab),
+            find.text(l10n.queueTab),
+          ]) {
+            expect(find.descendant(of: bar, matching: item).hitTestable(), findsOneWidget);
+          }
+        }
+
+        expectPlayerTabs();
         expect(tester.getBottomLeft(find.text(l10n.queueTab)).dy, lessThan(seekRect.top));
         await tester.tap(find.text(l10n.queueTab));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(tester.widget<TabBar>(bar).controller!.animation!.value, inExclusiveRange(0.0, 1.0));
+        expectPlayerTabs();
         await tester.pumpAndSettle();
         expect(find.text(l10n.upNext), findsOneWidget);
+        expectPlayerTabs();
         expect(tester.getRect(seekbar), seekRect);
         expect(tester.getRect(nextButton), buttonRect);
         await tester.tap(find.byType(LoopButton));

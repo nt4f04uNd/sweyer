@@ -26,11 +26,11 @@ class PlayerRoute extends StatefulWidget {
 
 enum _PlayerTab { player, queue }
 
-class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStateMixin, SelectionHandlerMixin {
+class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin, SelectionHandlerMixin {
   final _queueTabKey = GlobalKey<_QueueTabState>();
   late final List<Widget> _tabs;
   late SlidableController controller;
-  late final SharedAxisTabController tabController;
+  late final TabController tabController;
 
   SlideDirection slideDirection = SlideDirection.up;
 
@@ -59,7 +59,12 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
           _PlayerTab.queue => _QueueTab(key: _queueTabKey, selectionController: selectionController),
         },
     ];
-    tabController = SharedAxisTabController(length: _tabs.length, initialIndex: _PlayerTab.player.index);
+    tabController = TabController(
+      vsync: this,
+      length: _tabs.length,
+      initialIndex: _PlayerTab.player.index,
+      animationDuration: const Duration(milliseconds: 200),
+    );
     tabController.addListener(() {
       _queueTabKey.currentState?.opened = tabController.index == _PlayerTab.queue.index;
     });
@@ -81,10 +86,8 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
   void handleSelectionStatus(AnimationStatus status) {
     if (status == AnimationStatus.forward) {
       slideDirection = SlideDirection.none;
-      tabController.canChange = false;
     } else if (status == AnimationStatus.reverse) {
       slideDirection = SlideDirection.up;
-      tabController.canChange = true;
     }
     super.handleSelectionStatus(status);
   }
@@ -101,15 +104,13 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
 
   void _handleControllerStatusChange(AnimationStatus status) {
     if (status == AnimationStatus.reverse) {
-      tabController.canChange = true;
-      tabController.changeTab(_PlayerTab.player.index);
+      tabController.animateTo(_PlayerTab.player.index);
     }
   }
 
-  void _selectTab(_PlayerTab tab) {
-    if (tabController.index != tab.index) {
-      tabController.changeTab(tab.index);
-    } else if (tab == _PlayerTab.queue) {
+  void _handleTabTap(int index) {
+    // TabBar starts the animation before calling onTap. Only a re-tap should scroll.
+    if (index == _PlayerTab.queue.index && !tabController.indexIsChanging) {
       unawaited(_queueTabKey.currentState?.scrollToSong());
     }
   }
@@ -153,6 +154,7 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
                     Expanded(
                       child: SharedAxisTabView(
                         children: _tabs,
+                        swipeEnabled: selectionController.animation.isDismissed,
                         controller: tabController,
                         tabBuilder: (context, animation, secondaryAnimation, child) => IgnorePointer(
                           ignoring: child is _QueueTab && animation.status == AnimationStatus.reverse,
@@ -161,7 +163,7 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
                       ),
                     ),
                     if (selectionController.animation.isDismissed)
-                      _PlayerControls(controller: tabController, onTabSelected: _selectTab),
+                      _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
                   ],
                 ),
               ),
@@ -788,8 +790,8 @@ class _MainTabState extends State<_MainTab> {
 class _PlayerControls extends StatelessWidget {
   const _PlayerControls({required this.controller, required this.onTabSelected});
 
-  final SharedAxisTabController controller;
-  final ValueChanged<_PlayerTab> onTabSelected;
+  final TabController controller;
+  final ValueChanged<int> onTabSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -803,28 +805,33 @@ class _PlayerControls extends StatelessWidget {
           bottom: false,
           child: Material(
             type: MaterialType.transparency,
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final tab in _PlayerTab.values)
-                    Flexible(
-                      child: _PlayerTabButton(
-                        label: switch (tab) {
-                          _PlayerTab.player => l10n.playerTab,
-                          _PlayerTab.queue => l10n.queueTab,
-                        },
-                        icon: switch (tab) {
-                          _PlayerTab.player => Icons.graphic_eq_rounded,
-                          _PlayerTab.queue => Icons.playlist_play_rounded,
-                        },
-                        selected: controller.index == tab.index,
-                        onTap: () => onTabSelected(tab),
+            child: SweyerTabBar(
+              controller: controller,
+              isScrollable: false,
+              onTap: onTabSelected,
+              tabs: [
+                for (final tab in _PlayerTab.values)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(switch (tab) {
+                        _PlayerTab.player => Icons.graphic_eq_rounded,
+                        _PlayerTab.queue => Icons.playlist_play_rounded,
+                      }),
+                      const SizedBox(width: 6.0),
+                      Flexible(
+                        child: Text(
+                          switch (tab) {
+                            _PlayerTab.player => l10n.playerTab,
+                            _PlayerTab.queue => l10n.queueTab,
+                          },
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                    ],
+                  ),
+              ],
             ),
           ),
         ),
@@ -845,55 +852,6 @@ class _PlayerControls extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _PlayerTabButton extends StatelessWidget {
-  const _PlayerTabButton({required this.label, required this.icon, required this.selected, required this.onTap});
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.onSurface : colors.onSurface.withValues(alpha: 0.7);
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            constraints: const BoxConstraints(minHeight: 52.0),
-            foregroundDecoration: UnderlineTabIndicator(
-              borderSide: BorderSide(color: selected ? colors.primary : colors.primary.withValues(alpha: 0), width: 5),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(3.0)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: foreground, size: 21.0),
-                const SizedBox(width: 6.0),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.0, color: foreground),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

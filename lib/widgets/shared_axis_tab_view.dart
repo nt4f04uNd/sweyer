@@ -2,52 +2,14 @@ import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/sweyer.dart';
 
-/// Coordinates the logic behind the [SharedAxisTabView].
-class SharedAxisTabController extends ChangeNotifier {
-  SharedAxisTabController({
-    required this.length,
-    int initialIndex = 0,
-  }) : _index = initialIndex,
-       _prevIndex = initialIndex;
-
-  /// The total number of tabs.
-  final int length;
-
-  /// The index of the currently selected tab.
-  int get index => _index;
-  int _index;
-
-  /// The index of the previously selected tab.
-  int get prevIndex => _prevIndex;
-  int _prevIndex;
-
-  /// If true, the active tab cannot be changed, neither by [changeTab],
-  /// nor by user drag.
-  bool canChange = true;
-
-  /// Changes the tab and notifies listeners.
-  /// Updates can be disabled with [canChange] `false`.
-  void changeTab(int value) {
-    if (!canChange) {
-      return;
-    }
-    assert(value >= 0 && (value < length || length == 0));
-    _prevIndex = _index;
-    _index = value;
-    notifyListeners();
-  }
-}
-
-/// Create tab view and animates tab changes with [SharedAxisTransition].
-///
-/// See also:
-/// * [SharedAxisTabController] that controls this view
+/// Animates tab changes with [SharedAxisTransition].
 class SharedAxisTabView extends StatefulWidget {
   const SharedAxisTabView({
     super.key,
     required this.children,
     required this.controller,
     this.tabBuilder = _defaultTabBuilder,
+    this.swipeEnabled = true,
   });
 
   static Widget _defaultTabBuilder(
@@ -65,7 +27,9 @@ class SharedAxisTabView extends StatefulWidget {
   /// Controls this widget's opened tab state.
   ///
   /// Must not be null and the length of it must match the [children] length.
-  final SharedAxisTabController controller;
+  final TabController controller;
+
+  final bool swipeEnabled;
 
   /// Allows to add hook into tab build process.
   /// Specifying this doesn't affect the animation this view provides by defaults.
@@ -95,17 +59,18 @@ class _SharedAxisTabViewState extends State<SharedAxisTabView> {
     }());
     return GestureDetector(
       onHorizontalDragStart: (_) {
+        dragDelta = 0.0;
         canTransition = true;
       },
       onHorizontalDragUpdate: (details) {
-        if (controller.canChange && canTransition) {
+        if (widget.swipeEnabled && canTransition) {
           dragDelta += details.delta.dx;
           if (dragDelta.abs() > 15.0) {
             if (dragDelta.sign > 0.0 && controller.index - 1 >= 0) {
-              controller.changeTab(controller.index - 1);
+              controller.animateTo(controller.index - 1);
               canTransition = false;
             } else if (dragDelta.sign < 0.0 && controller.index + 1 < controller.length) {
-              controller.changeTab(controller.index + 1);
+              controller.animateTo(controller.index + 1);
               canTransition = false;
             }
           }
@@ -120,7 +85,7 @@ class _SharedAxisTabViewState extends State<SharedAxisTabView> {
         builder: (context, child) => IndexedTransitionSwitcher(
           index: controller.index,
           duration: const Duration(milliseconds: 200),
-          reverse: controller.prevIndex > controller.index,
+          reverse: controller.previousIndex > controller.index,
           children: widget.children,
           transitionBuilder:
               (

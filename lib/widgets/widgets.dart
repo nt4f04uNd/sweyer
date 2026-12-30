@@ -23,4 +23,5 @@ export 'show_functions.dart';
 export 'slider.dart';
 export 'spinner.dart';
 export 'sweyer_icons.dart';
+export 'sweyer_tab_bar.dart';
 export 'text_field.dart';
