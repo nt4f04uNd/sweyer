@@ -32,6 +32,31 @@ void main() {
   });
 
   group('queue screen', () {
+    testWidgets('the player uses the library tab spacing and splash when pressing a tab', (tester) async {
+      await tester.runAppTest(() async {
+        final library = find.descendant(of: find.byType(TabsRoute), matching: find.byType(TabBar));
+        final libraryBar = tester.widget<TabBar>(library);
+        final height = tester.getSize(library).height;
+        final splash = Theme.of(tester.element(library)).splashFactory;
+
+        await tester.expandPlayerRoute();
+        final player = find.descendant(of: find.byType(PlayerRoute), matching: find.byType(TabBar));
+        final playerBar = tester.widget<TabBar>(player);
+        expect(tester.getSize(player).height, height);
+        expect(playerBar.labelPadding, libraryBar.labelPadding);
+        expect(playerBar.indicatorPadding, libraryBar.indicatorPadding);
+        expect(playerBar.splashBorderRadius, libraryBar.splashBorderRadius);
+        expect(Theme.of(tester.element(player)).splashFactory, same(splash));
+
+        final press = await tester.startGesture(tester.getCenter(find.byIcon(Icons.playlist_play_rounded)));
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.byType(TrackShowcase), findsOneWidget);
+        await press.up();
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+      });
+    });
+
     testWidgets('tabs change the content while the playback controls stay in place', (tester) async {
       await tester.runAppTest(() async {
         await tester.expandPlayerRoute();
