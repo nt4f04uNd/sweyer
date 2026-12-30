@@ -23,3 +23,32 @@ jobs:
         uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  fdroid-dart:
+    name: F-Droid without FlutterFire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: stable
+          cache: true
+
+      # Only this job's checkout is modified. Use the FOSS build recipe once #504 lands.
+      - name: Resolve dependencies without FlutterFire
+        run: |
+          flutter pub remove firebase_core firebase_crashlytics cloud_functions
+          node <<'JS'
+          const {packages} = require('./.dart_tool/package_config.json');
+          const forbidden = packages.map(pkg => pkg.name)
+            .filter(name => /^(_flutterfire|firebase|cloud_functions|cloud_firestore)(_|$)/.test(name));
+          if (forbidden.length) throw new Error('Unexpected FlutterFire dependencies: ' + forbidden.join(', '));
+          JS
+
+      - name: Compile the F-Droid entry point
+        run: flutter build bundle --debug --no-pub --target lib/main_fdroid.dart
+
+      - name: Run shared tests without FlutterFire
+        run: flutter test --no-pub --exclude-tags golden
