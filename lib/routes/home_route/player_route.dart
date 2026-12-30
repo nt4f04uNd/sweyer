@@ -31,6 +31,8 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
   late final List<Widget> _tabs;
   late SlidableController controller;
   late final TabController tabController;
+  late final CurvedAnimation _selectionProgress;
+  late final Animation<double> _controlsVisibility;
 
   SlideDirection slideDirection = SlideDirection.up;
 
@@ -44,13 +46,25 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
         contentType: ContentType.song,
         closeButton: true,
         systemUiOverlayStyle: () => PlayerInterfaceColorStyleControl.instance.systemUiOverlayStyleForSelection,
-        actionsBarWrapperBuilder: (context, child) => PlayerInterfaceThemeOverride(child: child),
+        actionsBarWrapperBuilder: (context, child) => PlayerInterfaceThemeOverride(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: _selectionBar(context, child: child),
+          ),
+        ),
         additionalPlayActionsBuilder: (context) => const [
           RemoveFromQueueSelectionAction(),
         ],
       ),
       listenStatus: true,
     );
+
+    _selectionProgress = CurvedAnimation(
+      parent: selectionController.animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _controlsVisibility = ReverseAnimation(_selectionProgress);
 
     _tabs = [
       for (final tab in _PlayerTab.values)
@@ -76,6 +90,7 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
   @override
   void dispose() {
     tabController.dispose();
+    _selectionProgress.dispose();
     disposeSelectionController();
     controller.removeListener(_handleControllerChange);
     controller.removeStatusListener(_handleControllerStatusChange);
@@ -113,6 +128,39 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
     if (index == _PlayerTab.queue.index && !tabController.indexIsChanging) {
       unawaited(_queueTabKey.currentState?.scrollToSong());
     }
+  }
+
+  Widget _buildControls() {
+    return IgnorePointer(
+      ignoring: !selectionController.animation.isDismissed,
+      child: FadeTransition(
+        opacity: _controlsVisibility,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            boxShadow: [
+              BoxShadow(color: Color(0x38000000), offset: Offset(0, -2), blurRadius: 8.0),
+            ],
+          ),
+          child: SizeTransition(
+            sizeFactor: _controlsVisibility,
+            alignment: Alignment.topCenter,
+            child: PlayerInterfaceColorWidget(
+              child: _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The selection actions live in an overlay. Reserve exactly the same space
+  // in the queue as the overlay slides up, including the system navigation inset.
+  Widget _selectionBar(BuildContext context, {Widget? child}) {
+    return SizeTransition(
+      sizeFactor: _selectionProgress,
+      alignment: Alignment.topCenter,
+      child: SizedBox(height: selectionActionsBarHeight(context), child: child),
+    );
   }
 
   @override
@@ -162,8 +210,8 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
                         ),
                       ),
                     ),
-                    if (selectionController.animation.isDismissed)
-                      _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
+                    if (!selectionController.animation.isCompleted) _buildControls(),
+                    _selectionBar(context),
                   ],
                 ),
               ),
@@ -685,26 +733,18 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
         children: [
           Padding(
             padding: EdgeInsets.only(top: appBarHeightWithPadding),
-            child: ValueListenableBuilder<SelectionController?>(
-              valueListenable: ContentControl.instance.selectionNotifier,
-              builder: (context, value, child) {
-                return ContentListView(
-                  contentType: ContentType.song,
-                  list: list,
-                  controller: scrollController,
-                  selectionController: widget.selectionController,
-                  padding: EdgeInsets.only(
-                    top: 4.0,
-                    bottom: value == null ? 0.0 : kSongTileHeight(context) + 4.0,
-                  ),
-                  songTileVariant: QueueControl.instance.state.origin is Album
-                      ? SongTileVariant.number
-                      : SongTileVariant.albumArt,
-                  songTileClickBehavior: SongTileClickBehavior.playPause,
-                  currentTest: (index) => index == currentSongIndex,
-                  alwaysShowScrollbar: true,
-                );
-              },
+            child: ContentListView(
+              contentType: ContentType.song,
+              list: list,
+              controller: scrollController,
+              selectionController: widget.selectionController,
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
+              songTileVariant: QueueControl.instance.state.origin is Album
+                  ? SongTileVariant.number
+                  : SongTileVariant.albumArt,
+              songTileClickBehavior: SongTileClickBehavior.playPause,
+              currentTest: (index) => index == currentSongIndex,
+              alwaysShowScrollbar: true,
             ),
           ),
           Positioned(
@@ -804,7 +844,7 @@ class _PlayerControls extends StatelessWidget {
           top: false,
           bottom: false,
           child: Material(
-            type: MaterialType.transparency,
+            color: theme.colorScheme.secondary.withValues(alpha: 0.2),
             child: SweyerTabBar(
               controller: controller,
               isScrollable: false,
@@ -839,7 +879,6 @@ class _PlayerControls extends StatelessWidget {
           color: () => theme.colorScheme.secondary.withValues(alpha: 0.45),
           child: const SafeArea(
             top: false,
-            minimum: EdgeInsets.only(bottom: 20.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -847,6 +886,7 @@ class _PlayerControls extends StatelessWidget {
                 Seekbar(),
                 SizedBox(height: 8.0),
                 _PlaybackButtons(),
+                SizedBox(height: 20.0),
               ],
             ),
           ),

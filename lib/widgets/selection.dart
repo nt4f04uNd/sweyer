@@ -892,6 +892,10 @@ class IgnoreInSelection extends StatelessWidget {
   }
 }
 
+/// Space occupied by the bottom selection overlay, including system navigation.
+double selectionActionsBarHeight(BuildContext context) =>
+    kSongTileHeight(context) + MediaQuery.paddingOf(context).bottom;
+
 @visibleForTesting
 class SelectionActionsBar extends StatelessWidget {
   const SelectionActionsBar({
@@ -941,7 +945,7 @@ class SelectionActionsBar extends StatelessWidget {
           child: PlayerInterfaceColorWidget(
             color: () => theme.colorScheme.secondary,
             child: Container(
-              height: kSongTileHeight(context) + MediaQuery.paddingOf(context).bottom,
+              height: selectionActionsBarHeight(context),
               padding: EdgeInsets.only(bottom: 6.0 + MediaQuery.paddingOf(context).bottom),
               child: Material(
                 color: Colors.transparent,

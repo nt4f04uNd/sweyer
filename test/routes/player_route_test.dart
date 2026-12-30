@@ -136,6 +136,91 @@ void main() {
       });
     });
 
+    testWidgets('the player keeps its bottom gap above gesture and button navigation', (tester) async {
+      await tester.runAppTest(() async {
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+        await tester.expandPlayerRoute();
+
+        for (final inset in [0.0, 16.0, 48.0]) {
+          final padding = FakeViewPadding(bottom: inset * tester.view.devicePixelRatio);
+          tester.view.viewPadding = padding;
+          tester.view.padding = padding;
+          await tester.pumpAndSettle();
+          for (final label in [l10n.queueTab, l10n.playerTab]) {
+            await tester.tap(find.text(label));
+            await tester.pumpAndSettle();
+            final play = find.byType(AnimatedPlayPauseButton).hitTestable();
+            expect(kScreenHeight - inset - tester.getBottomLeft(play).dy, closeTo(20.0, 0.1));
+          }
+        }
+      });
+    });
+
+    testWidgets('the last song clears both panels with system navigation buttons', (tester) async {
+      registerAppSetup(() {
+        FakeSweyerPluginPlatform.instance.songs = List.generate(24, (i) => songWith(id: i, title: 'Track $i'));
+      });
+      await tester.runAppTest(() async {
+        final padding = FakeViewPadding(bottom: 48.0 * tester.view.devicePixelRatio);
+        tester.view.viewPadding = padding;
+        tester.view.padding = padding;
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+        await tester.openPlayerQueueScreen();
+        final player = find.byType(PlayerRoute);
+        final last = find.descendant(of: player, matching: find.byType(SongTile)).last;
+        final tabs = find.descendant(of: player, matching: find.byType(TabBar));
+        await tester.dragFrom(const Offset(150, 470), const Offset(0, -1800));
+        await tester.pumpAndSettle();
+        expect(tester.widget<SongTile>(last).song.id, QueueControl.instance.state.current.songs.last.id);
+        expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(tester.getTopLeft(tabs).dy));
+        await tester.longPress(last);
+        await tester.pumpAndSettle();
+        final actions = find.byType(SelectionActionsBar);
+        expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(tester.getTopLeft(actions).dy));
+        final close = find.descendant(of: actions, matching: find.byIcon(Icons.close_rounded));
+        expect(tester.getBottomLeft(close).dy, lessThan(kScreenHeight - 48.0));
+      });
+    });
+
+    testWidgets('selection slides the controls in and out without accepting stray taps', (tester) async {
+      await tester.runAppTest(() async {
+        await tester.openPlayerQueueScreen();
+        final player = find.byType(PlayerRoute);
+        final tabBar = find.descendant(of: player, matching: find.byType(TabBar));
+        final song = find.descendant(of: player, matching: find.byType(SongTile)).first;
+        final actions = find.byType(SelectionActionsBar);
+        final initialTop = tester.getTopLeft(tabBar).dy;
+        final half = kSelectionDuration ~/ 2;
+
+        await tester.longPress(song);
+        await tester.pump();
+        await tester.pump(half);
+        final enteringTop = tester.getTopLeft(tabBar).dy;
+        final enteringActions = tester.getTopLeft(actions).dy;
+        expect(enteringTop, greaterThan(initialTop));
+        expect(enteringTop, lessThan(enteringActions));
+        expect(enteringActions, lessThan(kScreenHeight));
+        expect(find.text(l10n.playerTab).hitTestable(), findsNothing);
+
+        await tester.pumpAndSettle();
+        expect(tabBar, findsNothing);
+        final selectedTop = tester.getTopLeft(actions).dy;
+        expect(enteringActions, greaterThan(selectedTop));
+
+        await tester.tap(find.descendant(of: actions, matching: find.byIcon(Icons.close_rounded)));
+        await tester.pump();
+        await tester.pump(half);
+        expect(tester.getTopLeft(tabBar).dy, inExclusiveRange(initialTop, selectedTop));
+        expect(tester.getTopLeft(actions).dy, inExclusiveRange(selectedTop, kScreenHeight));
+        expect(find.text(l10n.playerTab).hitTestable(), findsNothing);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(tabBar).dy, initialTop);
+        expect(find.text(l10n.playerTab).hitTestable(), findsOneWidget);
+      });
+    });
+
     testWidgets('selection replaces the controls and disables tab swipes until dismissed', (tester) async {
       await tester.runAppTest(() async {
         await tester.openPlayerQueueScreen();
