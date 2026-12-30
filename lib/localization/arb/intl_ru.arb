@@ -209,6 +209,8 @@
     },
     "description": "Warning: These characters need to be xml escaped: All quotes and &<>"
   },
+  "playerTab": "Плеер",
+  "queueTab": "Очередь",
   "upNext": "Далее",
   "pressOnceAgainToExit": "Нажмите еще раз для выхода",
   "noMusic": "На вашем устройстве нету музыки :(",

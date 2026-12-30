@@ -249,6 +249,8 @@
     },
     "description": "Warnung: Diese Buchstaben müssen xml-formatiert werden: Alle Anführungsstriche und &<>"
   },
+  "playerTab": "Player",
+  "queueTab": "Warteschlange",
   "upNext": "Als Nächstes",
   "pressOnceAgainToExit": "Nochmal drücken zum Verlassen",
   "noMusic": "Es gibt keine Musik auf deinem Gerät :(",

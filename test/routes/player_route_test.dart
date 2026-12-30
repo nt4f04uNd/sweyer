@@ -32,6 +32,132 @@ void main() {
   });
 
   group('queue screen', () {
+    testWidgets('tabs change the content while the playback controls stay in place', (tester) async {
+      await tester.runAppTest(() async {
+        await tester.expandPlayerRoute();
+        final seekbar = find.byType(Seekbar);
+        final nextButton = find.byIcon(Icons.skip_next_rounded);
+        final seekRect = tester.getRect(seekbar);
+        final buttonRect = tester.getRect(nextButton);
+        expect(find.byIcon(Icons.graphic_eq_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+        expect(tester.getBottomLeft(find.text(l10n.queueTab)).dy, lessThan(seekRect.top));
+        await tester.tap(find.text(l10n.queueTab));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+        expect(tester.getRect(seekbar), seekRect);
+        expect(tester.getRect(nextButton), buttonRect);
+        await tester.tap(find.byType(LoopButton));
+        expect(PlayerManager.instance.looping, isTrue);
+        await tester.tap(find.text(l10n.playerTab));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsNothing);
+        expect(find.byType(TrackShowcase), findsOneWidget);
+        expect(tester.getRect(seekbar), seekRect);
+      });
+    });
+
+    testWidgets('reopening a collapsed queue starts on Player', (tester) async {
+      await tester.runAppTest(() async {
+        await tester.openPlayerQueueScreen();
+        await BackButtonInterceptor.popRoute();
+        await tester.pumpAndSettle();
+        expect(playerRouteController.value, 0);
+        await tester.expandPlayerRoute();
+        expect(find.byType(TrackShowcase), findsOneWidget);
+        expect(find.text(l10n.upNext), findsNothing);
+        await tester.tap(find.text(l10n.queueTab));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+      });
+    });
+
+    testWidgets('dragging the seek bar does not switch tabs', (tester) async {
+      registerAppSetup(() {
+        FakeSweyerPluginPlatform.instance.songs = [songWith(duration: 120000)];
+      });
+      await tester.runAppTest(() async {
+        await tester.expandPlayerRoute();
+        final slider = find.byType(Slider);
+        await tester.drag(slider, const Offset(-80, 0));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsNothing);
+        final position = tester.widget<Slider>(slider).value;
+        expect(position, greaterThan(0));
+        await tester.tap(find.text(l10n.queueTab));
+        await tester.pumpAndSettle();
+        await tester.drag(slider, const Offset(80, 0));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+        expect(tester.widget<Slider>(slider).value, greaterThan(position));
+      });
+    });
+
+    testWidgets('selection replaces the controls and disables tab swipes until dismissed', (tester) async {
+      await tester.runAppTest(() async {
+        await tester.openPlayerQueueScreen();
+        final song = find.descendant(of: find.byType(PlayerRoute), matching: find.byType(SongTile)).first;
+        await tester.longPress(song);
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectionActionsBar), findsOneWidget);
+        expect(find.text(l10n.playerTab), findsNothing);
+        expect(find.byType(Seekbar), findsNothing);
+        await tester.flingFrom(const Offset(10, 200), const Offset(250, 0), 1000);
+        await tester.pumpAndSettle();
+        expect(find.byType(TrackShowcase), findsNothing);
+        await tester.tap(
+          find.descendant(of: find.byType(SelectionActionsBar), matching: find.byIcon(Icons.close_rounded)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+        expect(find.byType(Seekbar), findsOneWidget);
+        await tester.flingFrom(const Offset(10, 200), const Offset(250, 0), 1000);
+        await tester.pumpAndSettle();
+        expect(find.byType(TrackShowcase), findsOneWidget);
+      });
+    });
+
+    testWidgets('queue keeps its scroll position until the active tab is tapped again', (tester) async {
+      registerAppSetup(() {
+        FakeSweyerPluginPlatform.instance.songs = List.generate(30, (i) => songWith(id: i, title: 'Track $i'));
+      });
+      await tester.runAppTest(() async {
+        await tester.openPlayerQueueScreen();
+        final current = find
+            .descendant(
+              of: find.byType(PlayerRoute),
+              matching: find.text(PlaybackControl.instance.currentSong.title),
+            )
+            .hitTestable();
+        expect(current, findsOneWidget);
+        await tester.dragFrom(const Offset(120, 580), const Offset(0, -350));
+        await tester.pumpAndSettle();
+        expect(current, findsNothing);
+        for (final label in [l10n.playerTab, l10n.queueTab]) {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+        expect(current, findsNothing);
+        await tester.tap(find.text(l10n.queueTab));
+        await tester.pumpAndSettle();
+        expect(current, findsOneWidget);
+      });
+    });
+
+    testWidgets('the player fits on a small screen with large text', (tester) async {
+      await tester.runAppTest(() async {
+        await tester.binding.setSurfaceSize(const Size(320, 568));
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.expandPlayerRoute();
+        expect(find.text(l10n.queueTab).hitTestable(), findsOneWidget);
+        expect(find.byIcon(Icons.skip_next_rounded).hitTestable(), findsOneWidget);
+        await tester.tap(find.text(l10n.queueTab));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.upNext), findsOneWidget);
+      });
+    });
+
     testWidgets('can open by swiping to left', (WidgetTester tester) async {
       await tester.runAppTest(() async {
         // Expand the route
@@ -214,10 +340,7 @@ void main() {
       tester.binding.asyncBarrier();
       await tester.runAsync(tester.pumpAndSettle);
       await tester.runAsync(tester.idle);
-      final button = find.descendant(
-        of: find.byType(SharedAxisTabView),
-        matching: find.byType(AnimatedPlayPauseButton),
-      );
+      final button = find.byType(AnimatedPlayPauseButton).hitTestable();
 
       expect(PlayerManager.instance.playing, false);
       expect(PlayerManager.handler!.running, false);

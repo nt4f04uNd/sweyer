@@ -250,6 +250,8 @@
     },
     "description": "Cảnh báo: Cần mã hóa các ký tự sau bằng thực thể XML: mọi dấu nháy và &<>"
   },
+  "playerTab": "Trình phát",
+  "queueTab": "Hàng đợi",
   "upNext": "Sắp phát",
   "pressOnceAgainToExit": "Nhấn lần nữa để thoát",
   "noMusic": "Không có nhạc trên thiết bị của bạn :(",
