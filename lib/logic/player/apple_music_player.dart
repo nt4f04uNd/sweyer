@@ -10,9 +10,7 @@ import 'package:sweyer/logic/player/sweyer_player.dart';
 
 /// Player implementation backed by Playify and Apple's system music player.
 class AppleMusicPlayer implements SweyerPlayer {
-  AppleMusicPlayer({required this._currentSongDuration}) {
-    _statusSubscription = _playify.statusStream.listen(_handleStatus);
-  }
+  AppleMusicPlayer({required this._currentSongDuration});
 
   static const _positionUpdateInterval = Duration(seconds: 1);
 
@@ -28,13 +26,54 @@ class AppleMusicPlayer implements SweyerPlayer {
   final BehaviorSubject<LoopMode> _loopModeSubject = BehaviorSubject.seeded(LoopMode.off);
   late final Stream<bool> _loopingStream = _loopModeSubject.stream.map((mode) => mode == LoopMode.one).distinct();
 
-  late final StreamSubscription<playify.PlayifyStatus> _statusSubscription;
+  StreamSubscription<playify.PlayifyStatus>? _statusSubscription;
+  Song? _pendingSong;
   Timer? _positionUpdateTimer;
   bool _preparing = false;
   bool _positionUpdateInFlight = false;
   int _positionRevision = 0;
   int _loopModeRevision = 0;
   int _loopModeRequest = 0;
+
+  /// Follow an existing system session without replacing its queue or seeking.
+  /// Otherwise restore Sweyer's state, locally if another song is playing.
+  Future<Song?> attachToActivePlayback(List<Song> queue, Song lastSong) async {
+    int? sourceId;
+    try {
+      // The status stream may not have delivered its first event at startup.
+      if (!await _playify.isPlaying()) {
+        return null;
+      }
+      // Playify always requests artwork. Only the persistent ID is needed here.
+      final item = await _playify.nowPlaying(coverArtSize: 16);
+      sourceId = item == null ? null : int.tryParse(item.song.songID);
+    } catch (error) {
+      debugPrint('Failed to read Apple Music playback on startup: $error');
+    }
+
+    if (sourceId != null) {
+      // Preserve the saved occurrence when a queue contains duplicates.
+      final match = lastSong.sourceId == sourceId
+          ? lastSong
+          : queue.where((song) => song.sourceId == sourceId).firstOrNull;
+      if (match != null) {
+        _listenToStatus();
+        _handleStatus(playify.PlayifyStatus.playing);
+        return match;
+      }
+    }
+
+    // An unrelated or unidentified song is playing. Keep the saved selection
+    // local until the user actually starts playback in Sweyer.
+    _pendingSong = lastSong;
+    return null;
+  }
+
+  void _listenToStatus() {
+    if (!_playingSubject.isClosed) {
+      _statusSubscription ??= _playify.statusStream.listen(_handleStatus);
+    }
+  }
 
   void _handleStatus(playify.PlayifyStatus status) {
     unawaited(_updateLoopMode());
@@ -133,7 +172,7 @@ class AppleMusicPlayer implements SweyerPlayer {
   @override
   Future<void> dispose() async {
     _stopPositionUpdates();
-    await _statusSubscription.cancel();
+    await _statusSubscription?.cancel();
     await Future.wait([
       _playingSubject.close(),
       _positionSubject.close(),
@@ -145,6 +184,17 @@ class AppleMusicPlayer implements SweyerPlayer {
   @override
   Future<PlayResult> play() async {
     try {
+      final pending = _pendingSong;
+      if (pending != null) {
+        await _prepareSong(pending);
+        if (!identical(_pendingSong, pending) || _playingSubject.isClosed) {
+          // A newer selection superseded this play request.
+          return const PlaySuccess();
+        }
+        _pendingSong = null;
+        _listenToStatus();
+        await Future.wait([seek(position), setLoopMode(_loopModeSubject.value)]);
+      }
       await _playify.play();
       return const PlaySuccess();
     } on PlatformException catch (error, stackTrace) {
@@ -153,15 +203,21 @@ class AppleMusicPlayer implements SweyerPlayer {
   }
 
   @override
-  Future<void> pause() => _playify.pause();
+  Future<void> pause() async {
+    if (_pendingSong == null) {
+      await _playify.pause();
+    }
+  }
 
   @override
-  Future<void> stop() => _playify.pause();
+  Future<void> stop() => pause();
 
   @override
   Future<void> seek(Duration position) async {
     final revision = ++_positionRevision;
-    await _playify.setPlaybackTime(position.inMilliseconds / 1000);
+    if (_pendingSong == null) {
+      await _playify.setPlaybackTime(position.inMilliseconds / 1000);
+    }
     if (revision == _positionRevision && !_positionSubject.isClosed) {
       _positionSubject.add(position);
     }
@@ -178,7 +234,9 @@ class AppleMusicPlayer implements SweyerPlayer {
       LoopMode.one => playify.Repeat.one,
       LoopMode.all => playify.Repeat.all,
     };
-    await _playify.setRepeatMode(playifyMode);
+    if (_pendingSong == null) {
+      await _playify.setRepeatMode(playifyMode);
+    }
     if (revision == _loopModeRevision && !_loopModeSubject.isClosed) {
       _loopModeSubject.add(mode);
     }
@@ -186,23 +244,34 @@ class AppleMusicPlayer implements SweyerPlayer {
 
   @override
   Future<SetSongResult> setSong(Song song) async {
-    final songId = song.sourceId.toString();
     _positionRevision++;
     if (!_positionSubject.isClosed) {
       _positionSubject.add(Duration.zero);
     }
+    if (_pendingSong != null) {
+      _pendingSong = song;
+      return const SetSongSuccess();
+    }
+    try {
+      await _prepareSong(song);
+      _listenToStatus();
+      return const SetSongSuccess();
+    } on PlatformException catch (error, stackTrace) {
+      return SetSongFailure(error, stackTrace);
+    }
+  }
+
+  Future<void> _prepareSong(Song song) async {
+    final songId = song.sourceId.toString();
     _preparing = true;
     try {
       await _playify.setQueue(songIDs: [songId], startID: songId, startPlaying: false);
-    } on PlatformException catch (error, stackTrace) {
-      return SetSongFailure(error, stackTrace);
     } finally {
       _preparing = false;
     }
     if (!_processingStateSubject.isClosed) {
       _processingStateSubject.add(ProcessingState.ready);
     }
-    return const SetSongSuccess();
   }
 
   @override

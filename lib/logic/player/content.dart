@@ -1073,8 +1073,10 @@ class ContentUtils {
   ///
   /// If [idMap] is null, [ContentState.idMap] will be used.
   static int getSourceId(int id, {required SongOrigin? origin, IdMap? idMap}) {
+    // Playify also represents unsigned Apple Music IDs as signed 64-bit ints.
+    // Only negative IDs in the map are Sweyer duplicates.
     return id < 0
-        ? (idMap ?? QueueControl.instance.state.idMap)[IdMapKey(id: id, originEntry: origin?.toSongOriginEntry())]!
+        ? (idMap ?? QueueControl.instance.state.idMap)[IdMapKey(id: id, originEntry: origin?.toSongOriginEntry())] ?? id
         : id;
   }
 

@@ -6,11 +6,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:sweyer/logic/player/apple_music_player.dart';
 import 'package:sweyer/sweyer.dart';
 
 /// Manager for player functionality that handles business logic
 /// and uses SweyerPlayer for actual playback.
 class PlayerManager implements PlaybackController {
+  @visibleForTesting
+  PlayerManager.withPlayer(this._player);
+
   PlayerManager._()
     : _player = SweyerPlayer.create(
         currentSongDuration: () {
@@ -43,7 +47,15 @@ class PlayerManager implements PlaybackController {
   }
 
   Future<void> init() async {
-    await restoreLastSong();
+    final player = _player;
+    final activeSong = player is AppleMusicPlayer
+        ? await player.attachToActivePlayback(QueueControl.instance.state.current.songs, _lastSong)
+        : null;
+    if (activeSong != null) {
+      PlaybackControl.instance.changeSong(activeSong);
+    } else {
+      await restoreLastSong();
+    }
 
     // Apple Music owns the iOS Now Playing session while playback uses the
     // system music player. Initializing audio_service there would register a
@@ -91,11 +103,12 @@ class PlayerManager implements PlaybackController {
       Prefs.songPosition.set(position.inSeconds);
     });
 
-    // Restore from prefs.
-    await Future.wait([
-      _player.seek(Duration(seconds: Prefs.songPosition.get())),
-      _player.setLoopMode(Prefs.loopMode.get() ? LoopMode.one : LoopMode.off),
-    ]);
+    if (activeSong == null) {
+      await Future.wait([
+        _player.seek(Duration(seconds: Prefs.songPosition.get())),
+        _player.setLoopMode(Prefs.loopMode.get() ? LoopMode.one : LoopMode.off),
+      ]);
+    }
   }
 
   Future<void> dispose() async {
@@ -110,18 +123,15 @@ class PlayerManager implements PlaybackController {
     );
   }
 
-  /// Function that fires right after json has fetched and when initial songs fetch has done.
-  ///
-  /// Its main purpose to setup player to work with queues.
-  Future<void> restoreLastSong() async {
+  Song get _lastSong {
     final current = QueueControl.instance.state.current;
-    // songsEmpty condition is here to avoid errors when trying to get first song index
-    if (current.isNotEmpty) {
-      final songId = Prefs.songId.get();
-      await setSong(
-        songId == null ? current.songs[0] : current.byId.get(songId) ?? current.songs[0],
-        fromBeginningWhenSame: false,
-      );
+    final songId = Prefs.songId.get();
+    return songId == null ? current.songs.first : current.byId.get(songId) ?? current.songs.first;
+  }
+
+  Future<void> restoreLastSong() async {
+    if (QueueControl.instance.state.current.isNotEmpty) {
+      await setSong(_lastSong, fromBeginningWhenSame: false);
     }
   }
 
