@@ -88,6 +88,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(l10n.upNext), findsOneWidget);
         expectPlayerTabs();
+        expect(find.descendant(of: find.byType(PlayerRoute), matching: find.byType(ShaderMask)), findsNothing);
         expect(tester.getRect(seekbar), seekRect);
         expect(tester.getRect(nextButton), buttonRect);
         await tester.tap(find.byType(LoopButton));
@@ -174,7 +175,9 @@ void main() {
         await tester.dragFrom(const Offset(150, 470), const Offset(0, -1800));
         await tester.pumpAndSettle();
         expect(tester.widget<SongTile>(last).song.id, QueueControl.instance.state.current.songs.last.id);
-        expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(tester.getTopLeft(tabs).dy));
+        final fade = find.descendant(of: player, matching: find.byType(ShaderMask));
+        expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(tester.getTopLeft(fade).dy));
+        expect(tester.getBottomLeft(fade).dy, closeTo(tester.getTopLeft(tabs).dy, 0.1));
         await tester.longPress(last);
         await tester.pumpAndSettle();
         final actions = find.byType(SelectionActionsBar);

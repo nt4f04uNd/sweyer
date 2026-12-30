@@ -135,19 +135,10 @@ class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin
       ignoring: !selectionController.animation.isDismissed,
       child: FadeTransition(
         opacity: _controlsVisibility,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            boxShadow: [
-              BoxShadow(color: Color(0x38000000), offset: Offset(0, -2), blurRadius: 8.0),
-            ],
-          ),
-          child: SizeTransition(
-            sizeFactor: _controlsVisibility,
-            alignment: Alignment.topCenter,
-            child: PlayerInterfaceColorWidget(
-              child: _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
-            ),
-          ),
+        child: SizeTransition(
+          sizeFactor: _controlsVisibility,
+          alignment: Alignment.topCenter,
+          child: _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
         ),
       ),
     );
@@ -733,18 +724,38 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
         children: [
           Padding(
             padding: EdgeInsets.only(top: appBarHeightWithPadding),
-            child: ContentListView(
-              contentType: ContentType.song,
-              list: list,
-              controller: scrollController,
-              selectionController: widget.selectionController,
-              padding: const EdgeInsets.symmetric(vertical: 4.0),
-              songTileVariant: QueueControl.instance.state.origin is Album
-                  ? SongTileVariant.number
-                  : SongTileVariant.albumArt,
-              songTileClickBehavior: SongTileClickBehavior.playPause,
-              currentTest: (index) => index == currentSongIndex,
-              alwaysShowScrollbar: true,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const topPadding = 4.0;
+                final contentHeight = topPadding + list.length * kSongTileHeight(context);
+                // Keep the last song completely above the fade at the end of the queue.
+                final fadeHeight = constraints.maxHeight * 0.06;
+                return Stack(
+                  children: [
+                    ContentListView(
+                      contentType: ContentType.song,
+                      list: list,
+                      controller: scrollController,
+                      selectionController: widget.selectionController,
+                      padding: EdgeInsets.only(top: topPadding, bottom: fadeHeight),
+                      songTileVariant: QueueControl.instance.state.origin is Album
+                          ? SongTileVariant.number
+                          : SongTileVariant.albumArt,
+                      songTileClickBehavior: SongTileClickBehavior.playPause,
+                      currentTest: (index) => index == currentSongIndex,
+                      alwaysShowScrollbar: true,
+                    ),
+                    if (contentHeight + fadeHeight > constraints.maxHeight)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: fadeHeight,
+                        child: const _QueueBottomFade(),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
           Positioned(
@@ -754,6 +765,29 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
             child: appBar,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Fade into the same animated background as the tabs. Only mask the bottom
+/// strip so scrolling does not require a shader over the whole viewport.
+class _QueueBottomFade extends StatelessWidget {
+  const _QueueBottomFade();
+
+  static const _gradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Colors.transparent, Colors.black],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: _gradient.createShader,
+        child: const PlayerInterfaceColorWidget(),
       ),
     );
   }
@@ -844,7 +878,7 @@ class _PlayerControls extends StatelessWidget {
           top: false,
           bottom: false,
           child: Material(
-            color: theme.colorScheme.secondary.withValues(alpha: 0.2),
+            type: MaterialType.transparency,
             child: SweyerTabBar(
               controller: controller,
               isScrollable: false,
