@@ -9,9 +9,19 @@ import 'package:sweyer/media_query_wrapper.dart';
 import 'package:sweyer/sweyer.dart';
 import 'package:sweyer/constants.dart' as constants;
 
+void _logReportingFailure(Object error, StackTrace stack) {
+  // Even a failure in the local logger must not re-enter the global handlers.
+  const LocalErrorReporter().recordError(error, stack, reason: 'reporting an error').ignore();
+}
+
 void _showDeveloperError(Object error, StackTrace? stack) {
-  if (Prefs.isInitialized && Prefs.devMode.get()) {
-    ShowFunctions.instance.showError(errorDetails: buildErrorReport(error, stack));
+  try {
+    if (Prefs.isInitialized && Prefs.devMode.get()) {
+      ShowFunctions.instance.showError(errorDetails: buildErrorReport(error, stack));
+    }
+  } catch (failure, trace) {
+    // A broken preference or snackbar must not hide the original error.
+    _logReportingFailure(failure, trace);
   }
 }
 
@@ -29,6 +39,22 @@ Future<void> reportFlutterError(FlutterErrorDetails details) async {
 Future<void> reportIsolateError(dynamic message) {
   final [String error, String? stack] = message as List;
   return reportError(error, stack == null ? null : StackTrace.fromString(stack));
+}
+
+@visibleForTesting
+RawReceivePort installErrorHandlers() {
+  void handle(Future<void> Function() report) {
+    unawaited(Future<void>.sync(report).catchError(_logReportingFailure));
+  }
+
+  FlutterError.onError = (details) => handle(() => reportFlutterError(details));
+  PlatformDispatcher.instance.onError = (error, stack) {
+    handle(() => reportError(error, stack));
+    return true;
+  };
+  final port = RawReceivePort((dynamic message) => handle(() => reportIsolateError(message)));
+  Isolate.current.addErrorListener(port.sendPort);
+  return port;
 }
 
 class _WidgetsBindingObserver extends WidgetsBindingObserver {
@@ -66,12 +92,7 @@ class _WidgetsBindingObserver extends WidgetsBindingObserver {
 Future<void> runSweyer({Future<void> Function()? initializeServices}) async {
   final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
   // Handle startup failures locally, even before preferences or remote services are ready.
-  FlutterError.onError = reportFlutterError;
-  PlatformDispatcher.instance.onError = (error, stack) {
-    unawaited(reportError(error, stack));
-    return true;
-  };
-  Isolate.current.addErrorListener(RawReceivePort(reportIsolateError).sendPort);
+  installErrorHandlers();
 
   // Disabling automatic system UI adjustment, which causes system nav bar
   // color to be reverted to black when the bottom player route is being expanded.
