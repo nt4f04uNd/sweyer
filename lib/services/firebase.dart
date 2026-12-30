@@ -10,7 +10,7 @@ Future<void> initializeFirebaseServices() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final crashlytics = FirebaseCrashlytics.instance;
   if (kDebugMode) {
-    FirebaseFunctions.instance.useFunctionsEmulator('http://localhost/', 5001);
+    FirebaseFunctions.instance.useFunctionsEmulator('localhost', 5001);
     await crashlytics.setCrashlyticsCollectionEnabled(false);
   }
   ErrorReporter.instance = _CrashlyticsErrorReporter(crashlytics);
