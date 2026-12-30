@@ -77,7 +77,7 @@ class AppWidgetControl extends Control {
         name: appWidgetName,
       );
     } catch (error, stack) {
-      await reportErrorToFirebase(error, stack, reason: 'updating app widget');
+      await ErrorReporter.instance.recordError(error, stack, reason: 'updating app widget');
       debugPrint('Failed to update the HomeWidget: $error');
     }
   }

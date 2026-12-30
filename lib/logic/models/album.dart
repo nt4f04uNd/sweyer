@@ -99,7 +99,7 @@ class Album extends PersistentQueue implements PlatformAlbum {
         numberOfSongs: map['numberOfSongs'] as int? ?? 0,
       );
     } on TypeError catch (error, stack) {
-      reportErrorToFirebase(error, stack, reason: 'trying to parse an album');
+      ErrorReporter.instance.recordError(error, stack, reason: 'trying to parse an album');
       return null;
     }
   }

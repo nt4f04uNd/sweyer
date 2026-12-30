@@ -59,7 +59,7 @@ void main() {
       'init_error_screen',
       setUp: () {
         registerAppSetup(() {
-          CrashlyticsObserver(throwFatalErrors: false);
+          TestErrorReporter(throwFatalErrors: false);
           FakeSweyerPluginPlatform.instance.songsFactory = () => throw TypeError();
         });
       },

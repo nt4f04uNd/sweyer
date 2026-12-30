@@ -287,7 +287,7 @@ class FavoritesControl with Control {
         ContentControl.instance.emitContentChange();
         QueueControl.instance.emitQueueChange();
       } catch (ex, stack) {
-        await reportErrorToFirebase(ex, stack, reason: 'in setFavorite');
+        await ErrorReporter.instance.recordError(ex, stack, reason: 'in setFavorite');
         await ShowFunctions.instance.showToast(
           msg: staticl10n.oopsErrorOccurred,
         );

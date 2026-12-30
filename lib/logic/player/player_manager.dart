@@ -196,7 +196,7 @@ class PlayerManager implements PlaybackController {
         await ContentControl.instance.refetch(ContentType.song);
         return;
       case SetSongFailure(:final error, :final stackTrace):
-        await reportErrorToFirebase(error, stackTrace, reason: 'preparing a song for playback');
+        await ErrorReporter.instance.recordError(error, stackTrace, reason: 'preparing a song for playback');
         await _showPlaybackError();
         await playNext(song: song);
         return;
@@ -214,7 +214,7 @@ class PlayerManager implements PlaybackController {
       case PlaySuccess():
         return;
       case PlayFailure(:final error, :final stackTrace):
-        await reportErrorToFirebase(error, stackTrace, reason: 'starting playback');
+        await ErrorReporter.instance.recordError(error, stackTrace, reason: 'starting playback');
         await _showPlaybackError();
         return;
     }

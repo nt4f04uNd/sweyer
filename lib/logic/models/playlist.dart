@@ -112,7 +112,7 @@ class Playlist extends PersistentQueue with DuplicatingSongOriginMixin implement
         songIds: (map['songIds'] as List?)?.cast<int>().toList() ?? [],
       );
     } on TypeError catch (error, stack) {
-      reportErrorToFirebase(error, stack, reason: 'trying to parse a playlist');
+      ErrorReporter.instance.recordError(error, stack, reason: 'trying to parse a playlist');
       return null;
     }
   }

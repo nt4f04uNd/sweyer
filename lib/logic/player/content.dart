@@ -257,7 +257,7 @@ class ContentControl extends Control {
         }
       } catch (error, stack) {
         _failedToInitialize = true;
-        await reportFatalErrorToFirebase(error, stack, reason: 'initializing ContentControl');
+        await ErrorReporter.instance.recordError(error, stack, reason: 'initializing ContentControl', fatal: true);
         // Awaiting here can cause the error_screen test to randomly stall out
         unawaited(dispose());
       }
@@ -438,7 +438,7 @@ class ContentControl extends Control {
         emitContentChange();
       }
     } on SweyerPluginException catch (ex, stack) {
-      await reportErrorToFirebase(ex, stack, reason: 'in re-fetch ${contentType.name}');
+      await ErrorReporter.instance.recordError(ex, stack, reason: 'in re-fetch ${contentType.name}');
       await ShowFunctions.instance.showToast(msg: staticl10n.oopsErrorOccurred);
     }
   }
@@ -620,7 +620,7 @@ class ContentControl extends Control {
           await refetch(ContentType.song);
         }
       } catch (ex, stack) {
-        await reportErrorToFirebase(ex, stack, reason: 'in setSongsFavorite');
+        await ErrorReporter.instance.recordError(ex, stack, reason: 'in setSongsFavorite');
         await ShowFunctions.instance.showToast(
           msg: staticl10n.oopsErrorOccurred,
         );
@@ -668,7 +668,7 @@ class ContentControl extends Control {
         removeFromState();
       }
     } catch (ex, stack) {
-      await reportErrorToFirebase(ex, stack, reason: 'in deleteSongs');
+      await ErrorReporter.instance.recordError(ex, stack, reason: 'in deleteSongs');
       await ShowFunctions.instance.showToast(
         msg: staticl10n.deletionError,
       );
@@ -857,7 +857,7 @@ class ContentControl extends Control {
       await SweyerPlugin.instance.removePlaylists(playlists);
       await refetchSongsAndPlaylists();
     } catch (ex, stack) {
-      await reportErrorToFirebase(ex, stack, reason: 'in deletePlaylists');
+      await ErrorReporter.instance.recordError(ex, stack, reason: 'in deletePlaylists');
       await ShowFunctions.instance.showToast(
         msg: staticl10n.deletionError,
       );

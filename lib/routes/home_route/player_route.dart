@@ -1161,7 +1161,7 @@ class _SaveQueueAsPlaylistActionState extends State<_SaveQueueAsPlaylistAction> 
         );
         success = true;
       } catch (ex, stack) {
-        await reportErrorToFirebase(ex, stack, reason: 'in _SaveQueueAsPlaylistActionState');
+        await ErrorReporter.instance.recordError(ex, stack, reason: 'in _SaveQueueAsPlaylistActionState');
       } finally {
         if (success) {
           final key = GlobalKey<NFSnackbarEntryState>();

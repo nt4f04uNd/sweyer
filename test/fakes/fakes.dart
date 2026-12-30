@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 export 'fake_player_interface_color_style/fake_player_interface_color_style.dart';
-export 'fake_backend.dart';
 export 'fake_sweyer_plugin_platform.dart';
 export 'fake_content.dart';
 export 'fake_device_info.dart';
@@ -10,7 +9,6 @@ export 'fake_just_audio.dart';
 export 'fake_queue.dart';
 export 'fake_theme.dart';
 export 'fake_serializer.dart';
-export 'fake_firebase.dart';
 
 /// A 50x50 blue square png.
 const List<int> kBlueSquarePng = <int>[

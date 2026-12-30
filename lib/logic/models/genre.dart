@@ -34,7 +34,7 @@ class Genre extends Content implements PlatformGenre {
         songIds: (map['songIds'] as List?)?.cast<int>() ?? [],
       );
     } on TypeError catch (error, stack) {
-      reportErrorToFirebase(error, stack, reason: 'trying to parse a genre');
+      ErrorReporter.instance.recordError(error, stack, reason: 'trying to parse a genre');
       return null;
     }
   }

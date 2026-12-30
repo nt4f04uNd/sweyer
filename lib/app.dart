@@ -1,45 +1,34 @@
 import 'dart:async';
 import 'dart:isolate';
 
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sweyer/media_query_wrapper.dart';
 import 'package:sweyer/sweyer.dart';
 import 'package:sweyer/constants.dart' as constants;
-import 'package:material_ui/material_ui.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
-import 'firebase_options.dart';
-
-/// Builds up the error report message from the exception and stacktrace.
-String buildErrorReport(dynamic ex, dynamic stack) {
-  return '''
-$ex
-                      
-$stack''';
+void _showDeveloperError(Object error, StackTrace? stack) {
+  if (Prefs.isInitialized && Prefs.devMode.get()) {
+    ShowFunctions.instance.showError(errorDetails: buildErrorReport(error, stack));
+  }
 }
 
-Future<void> reportError(dynamic error, StackTrace stack) async {
-  if (Prefs.isInitialized && Prefs.devMode.get()) {
-    ShowFunctions.instance.showError(
-      errorDetails: buildErrorReport(error, stack),
-    );
-  }
-  if (Firebase.apps.isNotEmpty) {
-    await reportFatalErrorToFirebase(error, stack);
-  }
+Future<void> reportError(Object error, StackTrace? stack) async {
+  _showDeveloperError(error, stack);
+  await ErrorReporter.instance.recordError(error, stack, fatal: true);
 }
 
 Future<void> reportFlutterError(FlutterErrorDetails details) async {
-  if (Prefs.devMode.get()) {
-    ShowFunctions.instance.showError(
-      errorDetails: buildErrorReport(details.exception, details.stack),
-    );
-  }
-  await FirebaseCrashlytics.instance.recordFlutterError(details);
+  _showDeveloperError(details.exception, details.stack);
+  await ErrorReporter.instance.recordFlutterError(details);
+}
+
+/// Isolate error messages contain strings, including the optional stack trace.
+Future<void> reportIsolateError(dynamic message) {
+  final [String error, String? stack] = message as List;
+  return reportError(error, stack == null ? null : StackTrace.fromString(stack));
 }
 
 class _WidgetsBindingObserver extends WidgetsBindingObserver {
@@ -74,37 +63,25 @@ class _WidgetsBindingObserver extends WidgetsBindingObserver {
   }
 }
 
-Future<void> main() async {
+Future<void> runSweyer({Future<void> Function()? initializeServices}) async {
+  final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
+  // Handle startup failures locally, even before preferences or remote services are ready.
+  FlutterError.onError = reportFlutterError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(reportError(error, stack));
+    return true;
+  };
+  Isolate.current.addErrorListener(RawReceivePort(reportIsolateError).sendPort);
+
   // Disabling automatic system UI adjustment, which causes system nav bar
   // color to be reverted to black when the bottom player route is being expanded.
   //
   // Related to https://github.com/flutter/flutter/issues/40590
-  final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
   for (RenderView renderView in binding.renderViews) {
     renderView.automaticSystemUiAdjustment = false;
   }
   await NFPrefs.initialize();
-
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  if (kDebugMode) {
-    FirebaseFunctions.instance.useFunctionsEmulator('http://localhost/', 5001);
-
-    // Force disable Crashlytics collection while doing every day development.
-    // Temporarily toggle this to true if you want to test crash reporting in your app.
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
-  }
-
-  Isolate.current.addErrorListener(
-    RawReceivePort((pair) async {
-      final List<dynamic> errorAndStacktrace = pair;
-      await reportError(errorAndStacktrace.first, errorAndStacktrace.last);
-    }).sendPort,
-  );
-  FlutterError.onError = reportFlutterError;
-  PlatformDispatcher.instance.onError = (error, stack) {
-    reportError(error, stack);
-    return true;
-  };
+  await initializeServices?.call();
   WidgetsBinding.instance.addObserver(_WidgetsBindingObserver());
 
   await DeviceInfoControl.instance.init();

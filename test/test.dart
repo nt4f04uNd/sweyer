@@ -113,7 +113,7 @@ extension AppInitExtension on TestWidgetsFlutterBinding {
 
     // Set up fakes
     SystemUiStyleController.instance = FakeSystemUiStyleController();
-    Backend.instance = FakeBackend();
+    Backend.instance = Backend.offline();
     DeviceInfoControl.instance = FakeDeviceInfoControl();
     FavoritesControl.instance = FakeFavoritesControl();
     PermissionsChannelObserver(defaultBinaryMessenger); // Grant all permissions by default.
@@ -124,7 +124,7 @@ extension AppInitExtension on TestWidgetsFlutterBinding {
     JustAudioPlatform.instance = MockJustAudio(this);
     PackageInfoPlatform.instance = MethodChannelPackageInfo();
     PlayerInterfaceColorStyleControl.instance = PlayerInterfaceColorStyleControl();
-    await FakeFirebaseApp.install();
+    TestErrorReporter();
     defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('dev.fluttercommunity.plus/package_info'), (
       MethodCall methodCall,
     ) async {
