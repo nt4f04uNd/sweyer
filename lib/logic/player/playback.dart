@@ -5,6 +5,7 @@ import 'package:sweyer/sweyer.dart';
 @visibleForTesting
 class PlaybackRepository {
   final songId = Prefs.songId;
+  final songPosition = Prefs.songPosition;
 }
 
 /// Controls information about currently playing content and allows to perform related actions.
@@ -71,7 +72,10 @@ class PlaybackControl extends Control {
   ///
   /// Also, uses [Song.origin] to set [currentSongOrigin].
   void changeSong(Song song) {
-    if (song.id != currentSongNullable?.id) {
+    // A system track change can arrive before its first valid position.
+    // Only the same queue entry can reuse the saved position on startup.
+    if (song.id != repository.songId.get()) {
+      repository.songPosition.set(0);
       repository.songId.set(song.id);
     }
     if (!identical(song, currentSongNullable)) {

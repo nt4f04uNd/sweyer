@@ -64,7 +64,7 @@ dependencies:
   playify:
     git:
       url: https://github.com/nt4f04uNd/playify
-      ref: sweyer-ios
+      ref: 1861bae7f8fe2dae463f46288128b26e768025d0
     # path: ../playify
   audio_service:
     # Using this branch for custom notifications https://github.com/nt4f04uNd/audio_service/commits/sweyer

@@ -1069,15 +1069,14 @@ class ContentUtils {
     );
   }
 
-  /// Returns the source song ID based of the provided id map.
+  /// Resolves a queue duplicate to its source. An Apple Music persistent ID
+  /// can itself be negative when represented as a signed 64-bit integer.
   ///
-  /// If [idMap] is null, [ContentState.idMap] will be used.
+  /// Defaults to the current queue's ID map.
   static int getSourceId(int id, {required SongOrigin? origin, IdMap? idMap}) {
-    // Playify also represents unsigned Apple Music IDs as signed 64-bit ints.
-    // Only negative IDs in the map are Sweyer duplicates.
-    return id < 0
-        ? (idMap ?? QueueControl.instance.state.idMap)[IdMapKey(id: id, originEntry: origin?.toSongOriginEntry())] ?? id
-        : id;
+    if (id >= 0) return id;
+    final key = IdMapKey(id: id, originEntry: origin?.toSongOriginEntry());
+    return (idMap ?? QueueControl.instance.state.idMap)[key] ?? id;
   }
 
   /// Checks the [song] for being a duplicate within the [origin], and if

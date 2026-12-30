@@ -18,7 +18,7 @@ dependencies:
   playify:
     git:
       url: https://github.com/nt4f04uNd/playify
-      ref: sweyer-ios
+      ref: 1861bae7f8fe2dae463f46288128b26e768025d0
     # path: ../../playify
 
 dev_dependencies:

@@ -6,21 +6,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:sweyer/logic/player/apple_music_player.dart';
 import 'package:sweyer/sweyer.dart';
 
 /// Manager for player functionality that handles business logic
 /// and uses SweyerPlayer for actual playback.
 class PlayerManager implements PlaybackController {
-  @visibleForTesting
-  PlayerManager.withPlayer(this._player);
-
   PlayerManager._()
     : _player = SweyerPlayer.create(
-        currentSongDuration: () {
-          final song = PlaybackControl.instance.currentSongNullable;
-          return song == null ? Duration.zero : Duration(milliseconds: song.duration);
-        },
+        currentSong: () => PlaybackControl.instance.currentSongNullable,
+        resolveSong: _resolveSong,
+        onSongChanged: PlaybackControl.instance.changeSong,
       );
 
   static PlayerManager? _instance;
@@ -47,15 +42,7 @@ class PlayerManager implements PlaybackController {
   }
 
   Future<void> init() async {
-    final player = _player;
-    final activeSong = player is AppleMusicPlayer
-        ? await player.attachToActivePlayback(QueueControl.instance.state.current.songs, _lastSong)
-        : null;
-    if (activeSong != null) {
-      PlaybackControl.instance.changeSong(activeSong);
-    } else {
-      await restoreLastSong();
-    }
+    await _initPlayback();
 
     // Apple Music owns the iOS Now Playing session while playback uses the
     // system music player. Initializing audio_service there would register a
@@ -102,13 +89,6 @@ class PlayerManager implements PlaybackController {
     _positionSubscription = _player.positionStream.listen((position) {
       Prefs.songPosition.set(position.inSeconds);
     });
-
-    if (activeSong == null) {
-      await Future.wait([
-        _player.seek(Duration(seconds: Prefs.songPosition.get())),
-        _player.setLoopMode(Prefs.loopMode.get() ? LoopMode.one : LoopMode.off),
-      ]);
-    }
   }
 
   Future<void> dispose() async {
@@ -123,15 +103,41 @@ class PlayerManager implements PlaybackController {
     );
   }
 
-  Song get _lastSong {
-    final current = QueueControl.instance.state.current;
-    final songId = Prefs.songId.get();
-    return songId == null ? current.songs.first : current.byId.get(songId) ?? current.songs.first;
+  /// Connects the player to the queue after loading the saved queue and songs.
+  /// An existing session already has its own position and repeat mode.
+  Future<void> _initPlayback() async {
+    final active = await _player.init();
+    final song = active ?? _lastSong;
+    if (song == null) return;
+    PlaybackControl.instance.changeSong(song);
+    if (active != null) return;
+
+    await _prepareSong(song);
+    await Future.wait([
+      _player.seek(Duration(seconds: Prefs.songPosition.get())),
+      _player.setLoopMode(Prefs.loopMode.get() ? LoopMode.one : LoopMode.off),
+    ]);
   }
 
+  static Song? get _lastSong {
+    final current = QueueControl.instance.state.current;
+    final songId = Prefs.songId.get();
+    return (songId == null ? null : current.byId.get(songId)) ?? current.songs.firstOrNull;
+  }
+
+  static Song? _resolveSong(int sourceId) {
+    // Prefer the saved occurrence when a song appears more than once.
+    final saved = _lastSong;
+    if (saved?.sourceId == sourceId) return saved;
+    return QueueControl.instance.state.current.songs.where((song) => song.sourceId == sourceId).firstOrNull;
+  }
+
+  /// Restores the selection after a library refresh without restarting
+  /// a song that is still in the queue.
   Future<void> restoreLastSong() async {
-    if (QueueControl.instance.state.current.isNotEmpty) {
-      await setSong(_lastSong, fromBeginningWhenSame: false);
+    final song = _lastSong;
+    if (song != null) {
+      await setSong(song, fromBeginningWhenSame: false);
     }
   }
 
@@ -195,8 +201,13 @@ class PlayerManager implements PlaybackController {
       }
       return;
     }
+    await _prepareSong(song);
+  }
+
+  Future<void> _prepareSong(Song song) async {
     switch (await _player.setSong(song)) {
       case SetSongSuccess():
+      case SetSongDeferred():
       case SetSongInterrupted():
         return;
       case SetSongUnavailable():
@@ -222,6 +233,7 @@ class PlayerManager implements PlaybackController {
   Future<void> play() async {
     switch (await _player.play()) {
       case PlaySuccess():
+      case PlayInterrupted():
         return;
       case PlayFailure(:final error, :final stackTrace):
         await reportErrorToFirebase(error, stackTrace, reason: 'starting playback');

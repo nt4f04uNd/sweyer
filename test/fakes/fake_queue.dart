@@ -22,5 +22,5 @@ class FakeQueueControl extends QueueControl {
   static late FakeQueueControl instance;
 
   @override
-  late final repository = _QueuesRepository(state);
+  late final _QueuesRepository repository = _QueuesRepository(state);
 }

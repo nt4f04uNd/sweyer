@@ -12,6 +12,9 @@ class JustAudioPlayer implements SweyerPlayer {
   late final AudioPlayer _audioPlayer;
 
   @override
+  Future<Song?> init() async => null;
+
+  @override
   Future<void> dispose() async {
     await _audioPlayer.dispose();
   }

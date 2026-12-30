@@ -118,6 +118,9 @@ extension AppInitExtension on TestWidgetsFlutterBinding {
     FavoritesControl.instance = FakeFavoritesControl();
     PermissionsChannelObserver(defaultBinaryMessenger); // Grant all permissions by default.
     AppWidgetChannelObserver(defaultBinaryMessenger); // Ignore app widget updates by default.
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      PlayifyChannelObserver(defaultBinaryMessenger);
+    }
     SweyerPluginPlatform.instance = FakeSweyerPluginPlatform(defaultBinaryMessenger);
     QueueControl.instance = FakeQueueControl();
     ThemeControl.instance = FakeThemeControl();
