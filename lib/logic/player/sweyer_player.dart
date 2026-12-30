@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sweyer/logic/models/song.dart';
@@ -13,6 +11,11 @@ sealed class SetSongResult {
 /// The song was prepared successfully.
 final class SetSongSuccess extends SetSongResult {
   const SetSongSuccess();
+}
+
+/// The selection stays local until [SweyerPlayer.play] takes over playback.
+final class SetSongDeferred extends SetSongResult {
+  const SetSongDeferred();
 }
 
 /// The request was superseded by another song preparation request.
@@ -45,6 +48,11 @@ final class PlaySuccess extends PlayResult {
   const PlaySuccess();
 }
 
+/// Playback was cancelled while the selection was being prepared.
+final class PlayInterrupted extends PlayResult {
+  const PlayInterrupted();
+}
+
 /// Playback failed to start.
 final class PlayFailure extends PlayResult {
   const PlayFailure(this.error, this.stackTrace);
@@ -55,6 +63,10 @@ final class PlayFailure extends PlayResult {
 
 /// Abstract base class for all player implementations.
 abstract class SweyerPlayer {
+  /// Connects to an existing session and returns its queue entry, if any.
+  /// Otherwise the manager restores the saved selection.
+  Future<Song?> init();
+
   /// Dispose any resources used by the player.
   Future<void> dispose();
 
@@ -109,11 +121,14 @@ abstract class SweyerPlayer {
   /// Current playback speed, or `1` before the first update.
   double get speed;
 
-  /// Creates the platform player. System-backed implementations use
-  /// [currentSongDuration] to interpret native playback-completion events.
-  factory SweyerPlayer.create({required ValueGetter<Duration> currentSongDuration}) {
-    if (Platform.isIOS) {
-      return AppleMusicPlayer(currentSongDuration: currentSongDuration);
+  /// System players can change tracks independently of Sweyer's queue.
+  factory SweyerPlayer.create({
+    required ValueGetter<Song?> currentSong,
+    required Song? Function(int sourceId) resolveSong,
+    required ValueChanged<Song> onSongChanged,
+  }) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return AppleMusicPlayer(currentSong: currentSong, resolveSong: resolveSong, onSongChanged: onSongChanged);
     }
     return JustAudioPlayer();
   }
