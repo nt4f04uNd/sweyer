@@ -99,6 +99,7 @@ dev_dependencies:
   json_serializable: ^6.11.2
   sqflite_common_ffi: ^2.3.7+1
   flutter_native_splash: ^2.4.7
+  xml: ^7.4.0
 
 flutter_native_splash:
   android: false

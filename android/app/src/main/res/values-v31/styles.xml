@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Keep the launcher pose while the system starts expanding the icon. -->
+    <integer name="splash_wave_delay">150</integer>
+
+    <style name="LaunchTheme" parent="BaseLaunchTheme">
+        <item name="android:windowBackground">@color/main</item>
+        <item name="android:windowSplashScreenBackground">@color/main</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_note</item>
+        <item name="android:windowSplashScreenAnimationDuration">690</item>
+    </style>
     <style name="Theme.AppWidget.AppWidgetContainerParent" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="appWidgetBackgroundRadius">
             @android:dimen/system_app_widget_background_radius

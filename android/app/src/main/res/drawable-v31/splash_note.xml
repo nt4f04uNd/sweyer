@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sweyer relief wave. The first pose matches the adaptive launcher foreground.
+     The lift takes 210 ms. The remaining 240 ms of the original motion are stretched to 480 ms.
+     Android supports pathData morphs only between pairs of compatible paths. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="432dp" android:height="432dp"
+            android:viewportWidth="1024" android:viewportHeight="1024">
+            <path android:name="shadow" android:fillAlpha="0.35"
+                android:pathData="M619 348L1339 972L1136 1290L416 665L529 549L534 392Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:startX="534" android:startY="536" android:endX="780" android:endY="710">
+                        <item android:offset="0" android:color="#FF521EFF" />
+                        <item android:offset="0.36" android:color="#B0521EFF" />
+                        <item android:offset="0.72" android:color="#36521EFF" />
+                        <item android:offset="1" android:color="#00521EFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <!-- Projected shadow. Its leading edge follows the head, then the flag. -->
+            <path android:name="cast" android:fillAlpha="0"
+                android:pathData="M619 348L619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665L416 665L529 549L534 392Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:startX="576" android:startY="512" android:endX="788" android:endY="697">
+                        <item android:offset="0" android:color="#FF310687" />
+                        <item android:offset="0.48" android:color="#C0310687" />
+                        <item android:offset="1" android:color="#00310687" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="bevel" android:fillAlpha="0"
+                android:pathData="M619 348L619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665L416 665L529 549L534 392Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:startX="450" android:startY="350" android:endX="600" android:endY="670">
+                        <item android:offset="0" android:color="#E2D8FF" />
+                        <item android:offset="0.33" android:color="#A187FF" />
+                        <item android:offset="0.67" android:color="#D4C4FF" />
+                        <item android:offset="1" android:color="#AC95FF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <!-- Move the gradient through the evolving outline. -->
+            <clip-path android:name="note" android:pathData="M619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665C398 648 388 622 393 595C397 568 417 545 443 536C467 528 489 532 508 542C508 486 508 433 508 377C508 355 525 338 546 338L594 338C604 338 612 342 619 348Z" />
+            <group android:name="light" android:translateY="930">
+                <path android:pathData="M200 -800H800V800H200Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient android:startX="430" android:startY="132" android:endX="602" android:endY="-132"
+                            android:startColor="#FFFFFF" android:centerColor="#EBE3FF" android:endColor="#FFFFFF" />
+                    </aapt:attr>
+                </path>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="note">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:startOffset="@integer/splash_wave_delay"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665C398 648 388 622 393 595C397 568 417 545 443 536C467 528 489 532 508 542C508 486 508 433 508 377C508 355 525 338 546 338L594 338C604 338 612 342 619 348Z"
+                    android:valueTo="M623 344C631 352 636 363 636 375C636 397 617 414 595 414L547 412C546 477 543 537 543 601C543 641 515 677 475 684C449 688 425 679 407 663C388 645 377 618 382 590C387 562 408 538 435 528C460 520 483 524 502 535C503 480 507 428 507 373C507 351 525 333 547 333L597 334C607 334 616 338 623 344Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M623 344C631 352 636 363 636 375C636 397 617 414 595 414L547 412C546 477 543 537 543 601C543 641 515 677 475 684C449 688 425 679 407 663C388 645 377 618 382 590C387 562 408 538 435 528C460 520 483 524 502 535C503 480 507 428 507 373C507 351 525 333 547 333L597 334C607 334 616 338 623 344Z"
+                    android:valueTo="M626 337C634 346 638 357 637 370C635 392 615 409 592 407L544 403C537 464 533 522 531 583C531 626 501 665 458 671C429 676 403 667 384 650C363 630 352 601 357 571C362 541 385 515 414 504C441 496 467 500 487 511C484 460 501 412 503 361C503 338 522 320 545 320L599 325C610 325 619 330 626 337Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="20" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M626 337C634 346 638 357 637 370C635 392 615 409 592 407L544 403C537 464 533 522 531 583C531 626 501 665 458 671C429 676 403 667 384 650C363 630 352 601 357 571C362 541 385 515 414 504C441 496 467 500 487 511C484 460 501 412 503 361C503 338 522 320 545 320L599 325C610 325 619 330 626 337Z"
+                    android:valueTo="M620 320C628 329 632 341 630 354C627 377 605 394 581 390L534 384C520 446 523 504 521 566C521 612 488 653 442 661C412 665 384 656 363 637C341 617 329 586 334 554C340 522 364 494 396 483C425 474 452 478 474 491C464 440 490 392 492 341C492 317 511 298 535 298L593 305C604 307 613 312 620 320Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M620 320C628 329 632 341 630 354C627 377 605 394 581 390L534 384C520 446 523 504 521 566C521 612 488 653 442 661C412 665 384 656 363 637C341 617 329 586 334 554C340 522 364 494 396 483C425 474 452 478 474 491C464 440 490 392 492 341C492 317 511 298 535 298L593 305C604 307 613 312 620 320Z"
+                    android:valueTo="M609 290C617 300 621 312 620 325C617 349 594 367 570 364L521 360C504 428 517 492 516 560C516 608 482 651 434 658C403 663 373 653 352 634C328 613 315 580 321 547C327 514 353 485 386 474C416 464 444 468 467 481C452 425 476 372 477 316C477 292 497 272 522 271L581 276C592 277 602 282 609 290Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M609 290C617 300 621 312 620 325C617 349 594 367 570 364L521 360C504 428 517 492 516 560C516 608 482 651 434 658C403 663 373 653 352 634C328 613 315 580 321 547C327 514 353 485 386 474C416 464 444 468 467 481C452 425 476 372 477 316C477 292 497 272 522 271L581 276C592 277 602 282 609 290Z"
+                    android:valueTo="M598 261C607 270 612 283 611 296C610 321 588 340 563 338L510 341C495 418 518 489 519 566C519 614 484 658 436 665C404 670 374 660 352 641C328 619 315 586 321 552C327 518 353 489 386 478C417 467 446 472 469 485C453 421 465 361 465 297C465 272 485 251 510 250L569 248C580 248 590 253 598 261Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M598 261C607 270 612 283 611 296C610 321 588 340 563 338L510 341C495 418 518 489 519 566C519 614 484 658 436 665C404 670 374 660 352 641C328 619 315 586 321 552C327 518 353 489 386 478C417 467 446 472 469 485C453 421 465 361 465 297C465 272 485 251 510 250L569 248C580 248 590 253 598 261Z"
+                    android:valueTo="M594 245C603 254 609 266 609 280C609 305 589 326 564 326L507 336C495 417 522 494 525 576C525 624 490 668 442 675C410 680 380 670 358 651C335 629 322 596 328 562C334 528 359 499 393 488C423 477 452 482 475 496C459 426 463 360 461 291C461 266 482 245 507 244L564 234C575 234 586 238 594 245Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M594 245C603 254 609 266 609 280C609 305 589 326 564 326L507 336C495 417 522 494 525 576C525 624 490 668 442 675C410 680 380 670 358 651C335 629 322 596 328 562C334 528 359 499 393 488C423 477 452 482 475 496C459 426 463 360 461 291C461 266 482 245 507 244L564 234C575 234 586 238 594 245Z"
+                    android:valueTo="M596 244C606 252 613 264 613 277C615 303 596 324 570 326L511 341C504 425 530 504 532 589C532 636 499 679 451 687C420 691 391 682 370 662C346 641 334 609 340 576C346 542 371 514 403 502C433 492 461 497 484 510C471 437 468 369 465 296C465 271 486 251 511 249L565 234C576 234 587 237 596 244Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="55" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M596 244C606 252 613 264 613 277C615 303 596 324 570 326L511 341C504 425 530 504 532 589C532 636 499 679 451 687C420 691 391 682 370 662C346 641 334 609 340 576C346 542 371 514 403 502C433 492 461 497 484 510C471 437 468 369 465 296C465 271 486 251 511 249L565 234C576 234 587 237 596 244Z"
+                    android:valueTo="M603 256C613 264 620 275 621 289C624 314 605 336 580 338L521 355C517 439 538 519 541 603C541 649 508 691 462 699C432 703 404 694 383 675C361 654 349 623 355 590C360 558 384 530 416 519C445 509 472 514 494 526C485 453 478 384 475 310C475 285 495 265 520 264L572 248C583 247 594 250 603 256Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="60" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M603 256C613 264 620 275 621 289C624 314 605 336 580 338L521 355C517 439 538 519 541 603C541 649 508 691 462 699C432 703 404 694 383 675C361 654 349 623 355 590C360 558 384 530 416 519C445 509 472 514 494 526C485 453 478 384 475 310C475 285 495 265 520 264L572 248C583 247 594 250 603 256Z"
+                    android:valueTo="M616 284C626 291 633 303 634 316C637 340 618 362 594 365L535 378C536 459 547 535 549 616C549 661 518 701 474 708C445 713 418 704 399 686C377 666 366 635 371 604C376 573 400 546 430 535C457 526 483 530 504 543C501 472 492 405 490 334C490 309 511 289 535 289L585 276C597 275 607 278 616 284Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="80" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M616 284C626 291 633 303 634 316C637 340 618 362 594 365L535 378C536 459 547 535 549 616C549 661 518 701 474 708C445 713 418 704 399 686C377 666 366 635 371 604C376 573 400 546 430 535C457 526 483 530 504 543C501 472 492 405 490 334C490 309 511 289 535 289L585 276C597 275 607 278 616 284Z"
+                    android:valueTo="M629 317C638 324 645 336 645 349C646 373 628 393 604 394L548 399C548 474 550 543 550 618C550 661 520 700 477 707C450 711 423 702 404 685C383 666 372 636 377 606C383 575 405 549 434 539C461 529 486 534 507 546C507 481 505 421 504 356C504 332 524 313 548 312L600 307C611 307 621 310 629 317Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="75" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M629 317C638 324 645 336 645 349C646 373 628 393 604 394L548 399C548 474 550 543 550 618C550 661 520 700 477 707C450 711 423 702 404 685C383 666 372 636 377 606C383 575 405 549 434 539C461 529 486 534 507 546C507 481 505 421 504 356C504 332 524 313 548 312L600 307C611 307 621 310 629 317Z"
+                    android:valueTo="M631 328C640 336 646 348 646 360C646 384 627 404 603 404L550 405C550 476 550 544 550 616C550 659 520 698 478 704C450 709 425 700 406 682C385 663 374 634 379 604C385 574 407 549 435 538C462 529 487 534 507 545C507 483 507 424 507 362C507 338 526 319 550 319L603 318C613 318 623 322 631 328Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="140" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M631 328C640 336 646 348 646 360C646 384 627 404 603 404L550 405C550 476 550 544 550 616C550 659 520 698 478 704C450 709 425 700 406 682C385 663 374 634 379 604C385 574 407 549 435 538C462 529 487 534 507 545C507 483 507 424 507 362C507 338 526 319 550 319L603 318C613 318 623 322 631 328Z"
+                    android:valueTo="M630 330C640 338 645 350 645 362C645 386 626 405 602 405L550 405C550 477 550 544 550 616C550 658 520 697 478 703C451 707 425 699 406 682C386 663 375 634 380 604C385 574 407 549 436 538C462 529 487 534 507 545C507 483 507 425 507 362C507 339 526 320 550 320L602 320C613 320 623 324 630 330Z" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="bevel">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:startOffset="@integer/splash_wave_delay"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M619 348L619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665L416 665L529 549L534 392Z"
+                    android:valueTo="M623 344L623 344C631 352 636 363 636 375C636 397 618 415 596 414L548 413C549 479 548 541 548 605C548 646 520 682 480 688C454 692 430 684 412 668L407 663L524 542L534 388Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M623 344L623 344C631 352 636 363 636 375C636 397 618 415 596 414L548 413C549 479 548 541 548 605C548 646 520 682 480 688C454 692 430 684 412 668L407 663L524 542L534 388Z"
+                    android:valueTo="M626 337L628 340C637 348 641 360 640 372C638 395 619 413 596 411L548 406C548 473 551 537 551 600C551 643 520 682 477 688C449 693 422 684 403 666L384 650L511 519L531 378Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="20" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M626 337L628 340C637 348 641 360 640 372C638 395 619 413 596 411L548 406C548 473 551 537 551 600C551 643 520 682 477 688C449 693 422 684 403 666L384 650L511 519L531 378Z"
+                    android:valueTo="M620 320L630 329C638 338 642 350 641 363C637 386 616 403 592 400L545 393C538 461 550 528 552 593C552 639 519 681 473 688C443 692 415 683 394 664L363 637L499 499L521 358Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M620 320L630 329C638 338 642 350 641 363C637 386 616 403 592 400L545 393C538 461 550 528 552 593C552 639 519 681 473 688C443 692 415 683 394 664L363 637L499 499L521 358Z"
+                    android:valueTo="M609 290L630 309C638 318 643 331 641 344C638 368 616 386 591 382L542 379C528 450 549 520 552 591C552 639 518 682 470 690C439 694 409 685 388 665L352 634L494 490L507 334Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M609 290L630 309C638 318 643 331 641 344C638 368 616 386 591 382L542 379C528 450 549 520 552 591C552 639 518 682 470 690C439 694 409 685 388 665L352 634L494 490L507 334Z"
+                    android:valueTo="M598 261L629 288C638 297 643 310 642 323C641 348 619 367 594 365L541 368C526 445 551 518 553 595C553 643 518 687 469 694C437 699 407 689 385 670L352 641L496 494L495 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M598 261L629 288C638 297 643 310 642 323C641 348 619 367 594 365L541 368C526 445 551 518 553 595C553 643 518 687 469 694C437 699 407 689 385 670L352 641L496 494L495 315Z"
+                    android:valueTo="M594 245L628 276C638 284 644 297 644 310C644 335 624 356 598 356L542 366C529 447 552 520 553 600C553 648 518 692 469 699C438 704 408 694 386 675L358 651L502 504L492 309Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M594 245L628 276C638 284 644 297 644 310C644 335 624 356 598 356L542 366C529 447 552 520 553 600C553 648 518 692 469 699C438 704 408 694 386 675L358 651L502 504L492 309Z"
+                    android:valueTo="M596 244L629 273C639 281 646 293 647 306C648 331 629 353 604 355L545 370C534 452 552 524 553 606C553 654 519 697 471 704C440 709 411 699 390 680L370 662L510 519L496 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="55" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M596 244L629 273C639 281 646 293 647 306C648 331 629 353 604 355L545 370C534 452 552 524 553 606C553 654 519 697 471 704C440 709 411 699 390 680L370 662L510 519L496 315Z"
+                    android:valueTo="M603 256L630 280C640 287 647 299 648 312C651 337 632 359 608 362L548 378C540 459 551 530 552 613C552 659 520 701 474 708C444 713 415 703 395 685L383 675L520 535L506 328Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="60" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M603 256L630 280C640 287 647 299 648 312C651 337 632 359 608 362L548 378C540 459 551 530 552 613C552 659 520 701 474 708C444 713 415 703 395 685L383 675L520 535L506 328Z"
+                    android:valueTo="M616 284L631 298C641 305 648 316 650 329C652 354 634 376 610 378L551 391C545 467 550 538 551 618C551 663 520 703 476 710C447 715 421 706 401 688L399 686L529 551L520 352Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="80" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M616 284L631 298C641 305 648 316 650 329C652 354 634 376 610 378L551 391C545 467 550 538 551 618C551 663 520 703 476 710C447 715 421 706 401 688L399 686L529 551L520 352Z"
+                    android:valueTo="M629 317L632 320C642 328 648 339 649 352C650 376 631 396 607 397L552 402C550 475 550 543 550 618C550 661 520 700 477 707C450 711 423 702 404 685L404 685L531 554L534 374Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="75" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M629 317L632 320C642 328 648 339 649 352C650 376 631 396 607 397L552 402C550 475 550 543 550 618C550 661 520 700 477 707C450 711 423 702 404 685L404 685L531 554L534 374Z"
+                    android:valueTo="M631 328L631 329C640 336 646 348 646 361C646 384 627 404 603 404L550 405C550 477 550 544 550 616C550 659 520 698 478 704C450 709 425 700 406 682L406 682L530 553L536 379Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="140" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M631 328L631 329C640 336 646 348 646 361C646 384 627 404 603 404L550 405C550 477 550 544 550 616C550 659 520 698 478 704C450 709 425 700 406 682L406 682L530 553L536 379Z"
+                    android:valueTo="M630 330L630 330C640 338 645 350 645 362C645 386 626 405 602 405L550 405C550 477 550 544 550 616C550 658 520 697 478 703C451 707 425 699 406 682L406 682L530 553L536 379Z" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="shadow">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:startOffset="@integer/splash_wave_delay"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M619 348L1339 972L1136 1290L416 665L529 549L534 392Z"
+                    android:valueTo="M623 344L1343 969L1127 1288L407 663L524 542L534 388Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M623 344L1343 969L1127 1288L407 663L524 542L534 388Z"
+                    android:valueTo="M626 337L1354 953L1112 1266L384 650L511 519L531 378Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="20" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M626 337L1354 953L1112 1266L384 650L511 519L531 378Z"
+                    android:valueTo="M620 320L1370 913L1114 1231L363 637L499 499L521 358Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M620 320L1370 913L1114 1231L363 637L499 499L521 358Z"
+                    android:valueTo="M609 290L1387 856L1130 1200L352 634L494 490L507 334Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M609 290L1387 856L1130 1200L352 634L494 490L507 334Z"
+                    android:valueTo="M598 261L1399 805L1152 1185L352 641L496 494L495 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M598 261L1399 805L1152 1185L352 641L496 494L495 315Z"
+                    android:valueTo="M594 245L1400 784L1164 1189L358 651L502 504L492 309Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M594 245L1400 784L1164 1189L358 651L502 504L492 309Z"
+                    android:valueTo="M596 244L1394 790L1168 1209L370 662L510 519L496 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="55" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M596 244L1394 790L1168 1209L370 662L510 519L496 315Z"
+                    android:valueTo="M603 256L1383 820L1164 1239L383 675L520 535L506 328Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="60" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M603 256L1383 820L1164 1239L383 675L520 535L506 328Z"
+                    android:valueTo="M616 284L1368 876L1151 1278L399 686L529 551L520 352Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="80" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M616 284L1368 876L1151 1278L399 686L529 551L520 352Z"
+                    android:valueTo="M629 317L1354 936L1129 1304L404 685L531 554L534 374Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="75" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M629 317L1354 936L1129 1304L404 685L531 554L534 374Z"
+                    android:valueTo="M631 328L1351 953L1126 1307L406 682L530 553L536 379Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="140" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M631 328L1351 953L1126 1307L406 682L530 553L536 379Z"
+                    android:valueTo="M630 330L1350 955L1126 1306L406 682L530 553L536 379Z" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="cast">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:startOffset="@integer/splash_wave_delay"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M619 348L619 348C627 355 633 365 633 377C633 398 615 415 594 415L546 415C546 480 546 541 546 606C546 644 519 679 481 685C457 689 433 681 416 665L416 665L529 549L534 392Z"
+                    android:valueTo="M623 344L623 345C632 352 637 363 636 375C636 397 619 416 597 415L549 414C554 484 557 548 556 613C556 653 528 689 489 695C463 700 439 691 421 675L407 663L524 542L534 388Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M623 344L623 345C632 352 637 363 636 375C636 397 619 416 597 415L549 414C554 484 557 548 556 613C556 653 528 689 489 695C463 700 439 691 421 675L407 663L524 542L534 388Z"
+                    android:valueTo="M626 337L637 347C645 356 650 367 649 379C648 403 632 424 608 421L560 416C576 497 594 574 598 639C598 682 567 721 524 728C496 732 470 723 450 706L384 650L511 519L531 378Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="20" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M626 337L637 347C645 356 650 367 649 379C648 403 632 424 608 421L560 416C576 497 594 574 598 639C598 682 567 721 524 728C496 732 470 723 450 706L384 650L511 519L531 378Z"
+                    android:valueTo="M620 320L665 355C673 364 677 377 675 389C672 413 652 431 628 427L580 420C595 505 637 595 652 670C652 716 619 757 573 764C543 769 515 759 494 741L363 637L499 499L521 358Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="25" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M620 320L665 355C673 364 677 377 675 389C672 413 652 431 628 427L580 420C595 505 637 595 652 670C652 716 619 757 573 764C543 769 515 759 494 741L363 637L499 499L521 358Z"
+                    android:valueTo="M609 290L717 369C725 378 729 391 728 404C725 428 702 445 678 442L629 439C629 520 686 615 709 700C709 747 674 790 626 798C595 803 565 793 544 774L352 634L494 490L507 334Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="35" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M609 290L717 369C725 378 729 391 728 404C725 428 702 445 678 442L629 439C629 520 686 615 709 700C709 747 674 790 626 798C595 803 565 793 544 774L352 634L494 490L507 334Z"
+                    android:valueTo="M598 261L780 385C789 394 794 406 793 420C792 445 770 464 745 462L692 465C682 545 724 629 736 713C736 761 701 805 652 813C620 817 590 807 568 788L352 641L496 494L495 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M598 261L780 385C789 394 794 406 793 420C792 445 770 464 745 462L692 465C682 545 724 629 736 713C736 761 701 805 652 813C620 817 590 807 568 788L352 641L496 494L495 315Z"
+                    android:valueTo="M594 245L826 401C836 409 842 422 842 435C842 461 822 481 796 481L740 491C725 570 736 636 731 713C731 762 697 805 648 813C616 818 587 808 565 788L358 651L502 504L492 309Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="70" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M594 245L826 401C836 409 842 422 842 435C842 461 822 481 796 481L740 491C725 570 736 636 731 713C731 762 697 805 648 813C616 818 587 808 565 788L358 651L502 504L492 309Z"
+                    android:valueTo="M596 244L834 407C844 415 851 427 852 441C853 466 834 488 809 489L750 504C732 582 726 639 718 716C718 763 684 806 637 814C606 819 577 809 555 790L370 662L510 519L496 315Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="55" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M596 244L834 407C844 415 851 427 852 441C853 466 834 488 809 489L750 504C732 582 726 639 718 716C718 763 684 806 637 814C606 819 577 809 555 790L370 662L510 519L496 315Z"
+                    android:valueTo="M603 256L827 418C837 425 844 437 845 450C848 475 829 498 804 500L745 516C719 585 694 631 689 710C689 756 656 798 610 805C580 810 552 800 532 782L383 675L520 535L506 328Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="60" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M603 256L827 418C837 425 844 437 845 450C848 475 829 498 804 500L745 516C719 585 694 631 689 710C689 756 656 798 610 805C580 810 552 800 532 782L383 675L520 535L506 328Z"
+                    android:valueTo="M616 284L780 413C790 421 797 432 798 445C801 470 783 491 758 494L699 507C664 560 635 604 634 683C634 728 603 768 559 775C530 780 503 770 483 752L399 686L529 551L520 352Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="80" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M616 284L780 413C790 421 797 432 798 445C801 470 783 491 758 494L699 507C664 560 635 604 634 683C634 728 603 768 559 775C530 780 503 770 483 752L399 686L529 551L520 352Z"
+                    android:valueTo="M629 317L691 369C700 377 706 389 707 401C708 425 688 445 664 446L608 451C593 512 583 572 583 645C583 689 553 728 510 735C482 739 456 730 437 713L404 685L531 554L534 374Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="75" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M629 317L691 369C700 377 706 389 707 401C708 425 688 445 664 446L608 451C593 512 583 572 583 645C583 689 553 728 510 735C482 739 456 730 437 713L404 685L531 554L534 374Z"
+                    android:valueTo="M631 328L641 337C650 345 656 357 656 369C656 393 637 412 613 412L560 413C559 485 559 552 559 624C559 667 529 705 487 712C460 716 434 708 415 690L406 682L530 553L536 379Z" />
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:duration="140" android:interpolator="@android:interpolator/linear"
+                    android:valueFrom="M631 328L641 337C650 345 656 357 656 369C656 393 637 412 613 412L560 413C559 485 559 552 559 624C559 667 529 705 487 712C460 716 434 708 415 690L406 682L530 553L536 379Z"
+                    android:valueTo="M630 330L630 330C640 338 645 350 645 362C645 386 626 405 602 405L550 405C550 477 550 544 550 616C550 658 520 697 478 703C451 707 425 699 406 682L406 682L530 553L536 379Z" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="light">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="690" android:startOffset="@integer/splash_wave_delay"
+                android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="930" />
+                    <keyframe android:fraction="0.0507" android:value="916" />
+                    <keyframe android:fraction="0.087" android:value="866" />
+                    <keyframe android:fraction="0.1159" android:value="800" />
+                    <keyframe android:fraction="0.1522" android:value="713" />
+                    <keyframe android:fraction="0.2029" android:value="615" />
+                    <keyframe android:fraction="0.3043" android:value="515" />
+                    <keyframe android:fraction="0.4058" android:value="408" />
+                    <keyframe android:fraction="0.4855" android:value="293" />
+                    <keyframe android:fraction="0.5725" android:value="161" />
+                    <keyframe android:fraction="0.6884" android:value="56" />
+                    <keyframe android:fraction="0.7971" android:value="30" />
+                    <keyframe android:fraction="1" android:value="30" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="shadow">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="690" android:startOffset="@integer/splash_wave_delay"
+                android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.35" />
+                    <keyframe android:fraction="0.0507" android:value="0.405" />
+                    <keyframe android:fraction="0.087" android:value="0.502" />
+                    <keyframe android:fraction="0.1159" android:value="0.598" />
+                    <keyframe android:fraction="0.1522" android:value="0.698" />
+                    <keyframe android:fraction="0.2029" android:value="0.777" />
+                    <keyframe android:fraction="0.3043" android:value="0.811" />
+                    <keyframe android:fraction="0.4058" android:value="0.806" />
+                    <keyframe android:fraction="0.4855" android:value="0.777" />
+                    <keyframe android:fraction="0.5725" android:value="0.709" />
+                    <keyframe android:fraction="0.6884" android:value="0.612" />
+                    <keyframe android:fraction="0.7971" android:value="0.553" />
+                    <keyframe android:fraction="1" android:value="0.53" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="cast">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="690" android:startOffset="@integer/splash_wave_delay"
+                android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.0507" android:value="0.002" />
+                    <keyframe android:fraction="0.087" android:value="0.068" />
+                    <keyframe android:fraction="0.1159" android:value="0.186" />
+                    <keyframe android:fraction="0.1522" android:value="0.359" />
+                    <keyframe android:fraction="0.2029" android:value="0.526" />
+                    <keyframe android:fraction="0.3043" android:value="0.61" />
+                    <keyframe android:fraction="0.4058" android:value="0.605" />
+                    <keyframe android:fraction="0.4855" android:value="0.564" />
+                    <keyframe android:fraction="0.5725" android:value="0.436" />
+                    <keyframe android:fraction="0.6884" android:value="0.205" />
+                    <keyframe android:fraction="0.7971" android:value="0.058" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="bevel">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="690" android:startOffset="@integer/splash_wave_delay"
+                android:interpolator="@android:interpolator/linear">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.029" android:value="0.127" />
+                    <keyframe android:fraction="0.058" android:value="0.909" />
+                    <keyframe android:fraction="0.087" android:value="1" />
+                    <keyframe android:fraction="0.5942" android:value="1" />
+                    <keyframe android:fraction="0.6449" android:value="0.876" />
+                    <keyframe android:fraction="0.7101" android:value="0.289" />
+                    <keyframe android:fraction="0.7826" android:value="0.056" />
+                    <keyframe android:fraction="0.8551" android:value="0.003" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>
