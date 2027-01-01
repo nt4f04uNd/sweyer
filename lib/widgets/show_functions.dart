@@ -51,18 +51,18 @@ class ShowFunctions extends NFShowFunctions {
   }
 
   /// Shows a dialog to create a playlist.
-  Future<Playlist?> showCreatePlaylist(TickerProvider vsync, BuildContext context) async {
+  Future<Playlist?> showCreatePlaylist(TickerProvider vsync, BuildContext context, {String initialName = ''}) async {
     final l10n = getl10n(context);
     final theme = Theme.of(context);
-    final TextEditingController controller = TextEditingController();
-    final enabled = ValueNotifier(false);
+    final controller = TextEditingController(text: initialName);
+    final enabled = ValueNotifier(initialName.trim().isNotEmpty);
     controller.addListener(() {
       enabled.value = controller.text.trim().isNotEmpty;
     });
     bool submitted = false;
     String? name;
     Future<void> submit(BuildContext context) async {
-      if (!submitted) {
+      if (!submitted && enabled.value) {
         submitted = true;
         final navigator = Navigator.of(context);
         name = await ContentControl.instance.createPlaylist(controller.text);
@@ -83,6 +83,7 @@ class ShowFunctions extends NFShowFunctions {
           },
           onDispose: () {
             controller.dispose();
+            enabled.dispose();
           },
         ),
       ),

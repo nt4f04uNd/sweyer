@@ -12,6 +12,7 @@ import 'package:styled_text/styled_text.dart';
 
 import 'package:sweyer/sweyer.dart';
 import 'package:sweyer/constants.dart' as constants;
+import 'package:sweyer/widgets/playlist_picker.dart';
 
 // See selection actions logic overview here
 // https://docs.google.com/spreadsheets/d/1LYJ5Abb1zWhYMAUs0zRjx-aiMwJn-3XLS2NjoqV5le8
@@ -1745,62 +1746,12 @@ class _EditPlaylistSelectionAction extends StatelessWidget {
 class _AddToPlaylistSelectionAction extends StatelessWidget {
   const _AddToPlaylistSelectionAction();
 
-  void _handleTap(BuildContext context, ContentSelectionController controller) {
-    final theme = Theme.of(context);
-    ShowFunctions.instance.showDialog(
-      context,
-      ui: theme.systemUiThemeExtension.modalOverGrey,
-      title: Builder(
-        builder: (context) {
-          final l10n = getl10n(context);
-          return Text(l10n.addToPlaylist);
-        },
-      ),
-      contentPadding: const EdgeInsets.only(top: 14.0, bottom: 0.0),
-      content: StreamBuilder(
-        stream: ContentControl.instance.onContentChange,
-        builder: (context, snapshot) {
-          final playlists = ContentControl.instance.state.playlists;
-          final screenSize = MediaQuery.of(context).size;
-          return SizedBox(
-            height:
-                kSongTileHeight(context) + playlists.length * kPersistentQueueTileHeight(ContentType.playlist, context),
-            width: screenSize.width,
-            child: ScrollConfiguration(
-              behavior: const GlowlessScrollBehavior(),
-              child: ContentListView(
-                contentType: ContentType.playlist,
-                list: playlists,
-                leading: const CreatePlaylistInListAction(),
-                enableDefaultOnTap: false,
-                onItemTap: (index) {
-                  final playlist = playlists[index];
-                  ContentControl.instance.insertSongsInPlaylist(
-                    index: playlist.length,
-                    songs: ContentUtils.flatten(ContentUtils.selectionPackAndSort(controller.data).merged),
-                    playlist: playlist,
-                  );
-                  Navigator.pop(context);
-                  controller.close();
-                },
-              ),
-            ),
-          );
-        },
-      ),
-      buttonSplashColor: theme.appThemeExtension.glowSplashColor,
-      acceptButton: const SizedBox(),
-      // acceptButton: Builder(
-      //   builder: (context) => AppButton.pop(
-      //     text: getl10n(context).add,
-      //     splashColor: Constants.Theme.glowSplashColor.auto,
-      //     onPressed: () {
-      //       // onSubmit();
-      //       controller.close();
-      //     },
-      //   ),
-      // ),
-    );
+  Future<void> _handleTap(BuildContext context, ContentSelectionController controller) async {
+    final songs = ContentUtils.flatten(ContentUtils.selectionPackAndSort(controller.data).merged);
+    final added = await PlaylistPicker.show(context, songs);
+    if (added && context.mounted) {
+      await controller.close();
+    }
   }
 
   @override

@@ -2,6 +2,7 @@
 [@ernince]: https://github.com/ernince
 
 ## Unreleased
+* Search playlists and add tracks to several playlists at once on Android
 * Update to Flutter 3.50.4
 * Now requires Android 7.0 or newer
 * Add iOS support
