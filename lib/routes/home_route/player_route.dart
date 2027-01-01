@@ -24,13 +24,16 @@ class PlayerRoute extends StatefulWidget {
   _PlayerRouteState createState() => _PlayerRouteState();
 }
 
-class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStateMixin, SelectionHandlerMixin {
-  final _queueTabKey = GlobalKey<_QueueTabState>();
-  late List<Widget> _tabs;
-  late SlidableController controller;
-  late SharedAxisTabController tabController;
+enum _PlayerTab { player, queue }
 
-  Animation? _queueTabAnimation;
+class _PlayerRouteState extends State<PlayerRoute> with TickerProviderStateMixin, SelectionHandlerMixin {
+  final _queueTabKey = GlobalKey<_QueueTabState>();
+  late final List<Widget> _tabs;
+  late SlidableController controller;
+  late final TabController tabController;
+  late final CurvedAnimation _selectionProgress;
+  late final Animation<double> _controlsVisibility;
+
   SlideDirection slideDirection = SlideDirection.up;
 
   @override
@@ -43,7 +46,12 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
         contentType: ContentType.song,
         closeButton: true,
         systemUiOverlayStyle: () => PlayerInterfaceColorStyleControl.instance.systemUiOverlayStyleForSelection,
-        actionsBarWrapperBuilder: (context, child) => PlayerInterfaceThemeOverride(child: child),
+        actionsBarWrapperBuilder: (context, child) => PlayerInterfaceThemeOverride(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: _selectionBar(context, child: child),
+          ),
+        ),
         additionalPlayActionsBuilder: (context) => const [
           RemoveFromQueueSelectionAction(),
         ],
@@ -51,20 +59,28 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
       listenStatus: true,
     );
 
+    _selectionProgress = CurvedAnimation(
+      parent: selectionController.animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _controlsVisibility = ReverseAnimation(_selectionProgress);
+
     _tabs = [
-      const _MainTab(),
-      _QueueTab(
-        key: _queueTabKey,
-        selectionController: selectionController,
-      ),
+      for (final tab in _PlayerTab.values)
+        switch (tab) {
+          _PlayerTab.player => const _MainTab(),
+          _PlayerTab.queue => _QueueTab(key: _queueTabKey, selectionController: selectionController),
+        },
     ];
-    tabController = SharedAxisTabController(length: 2);
+    tabController = TabController(
+      vsync: this,
+      length: _tabs.length,
+      initialIndex: _PlayerTab.player.index,
+      animationDuration: const Duration(milliseconds: 200),
+    );
     tabController.addListener(() {
-      if (tabController.index == 0) {
-        _queueTabKey.currentState!.opened = false;
-      } else if (tabController.index == 1) {
-        _queueTabKey.currentState!.opened = true;
-      }
+      _queueTabKey.currentState?.opened = tabController.index == _PlayerTab.queue.index;
     });
     controller = playerRouteController;
     controller.addListener(_handleControllerChange);
@@ -74,6 +90,7 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
   @override
   void dispose() {
     tabController.dispose();
+    _selectionProgress.dispose();
     disposeSelectionController();
     controller.removeListener(_handleControllerChange);
     controller.removeStatusListener(_handleControllerStatusChange);
@@ -84,10 +101,8 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
   void handleSelectionStatus(AnimationStatus status) {
     if (status == AnimationStatus.forward) {
       slideDirection = SlideDirection.none;
-      tabController.canChange = false;
     } else if (status == AnimationStatus.reverse) {
       slideDirection = SlideDirection.up;
-      tabController.canChange = true;
     }
     super.handleSelectionStatus(status);
   }
@@ -104,17 +119,39 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
 
   void _handleControllerStatusChange(AnimationStatus status) {
     if (status == AnimationStatus.reverse) {
-      tabController.canChange = true;
-      tabController.changeTab(0);
+      tabController.animateTo(_PlayerTab.player.index);
     }
   }
 
-  void _handleQueueTabAnimationStatus(AnimationStatus status) {
-    if (tabController.index == 0 && status == AnimationStatus.dismissed) {
-      /// When the main tab is fully visible and the queue tab is not,
-      /// reset the scroll controller.
-      _queueTabKey.currentState!.jumpOnTabChange();
+  void _handleTabTap(int index) {
+    // TabBar starts the animation before calling onTap. Only a re-tap should scroll.
+    if (index == _PlayerTab.queue.index && !tabController.indexIsChanging) {
+      unawaited(_queueTabKey.currentState?.scrollToSong());
     }
+  }
+
+  Widget _buildControls() {
+    return IgnorePointer(
+      ignoring: !selectionController.animation.isDismissed,
+      child: FadeTransition(
+        opacity: _controlsVisibility,
+        child: SizeTransition(
+          sizeFactor: _controlsVisibility,
+          alignment: Alignment.topCenter,
+          child: _PlayerControls(controller: tabController, onTabSelected: _handleTabTap),
+        ),
+      ),
+    );
+  }
+
+  // The selection actions live in an overlay. Reserve exactly the same space
+  // in the queue as the overlay slides up, including the system navigation inset.
+  Widget _selectionBar(BuildContext context, {Widget? child}) {
+    return SizeTransition(
+      sizeFactor: _selectionProgress,
+      alignment: Alignment.topCenter,
+      child: SizedBox(height: selectionActionsBarHeight(context), child: child),
+    );
   }
 
   @override
@@ -151,26 +188,22 @@ class _PlayerRouteState extends State<PlayerRoute> with SingleTickerProviderStat
                 ),
               ),
               PlayerInterfaceThemeOverride(
-                child: SharedAxisTabView(
-                  children: _tabs,
-                  controller: tabController,
-                  tabBuilder: (context, animation, secondaryAnimation, child) {
-                    if (child is _QueueTab) {
-                      if (animation != _queueTabAnimation) {
-                        if (_queueTabAnimation != null) {
-                          _queueTabAnimation!.removeStatusListener(_handleQueueTabAnimationStatus);
-                        }
-                        _queueTabAnimation = animation;
-                        animation.addStatusListener(
-                          _handleQueueTabAnimationStatus,
-                        );
-                      }
-                    }
-                    return IgnorePointer(
-                      ignoring: child is _QueueTab && animation.status == AnimationStatus.reverse,
-                      child: child,
-                    );
-                  },
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SharedAxisTabView(
+                        children: _tabs,
+                        swipeEnabled: selectionController.animation.isDismissed,
+                        controller: tabController,
+                        tabBuilder: (context, animation, secondaryAnimation, child) => IgnorePointer(
+                          ignoring: child is _QueueTab && animation.status == AnimationStatus.reverse,
+                          child: child,
+                        ),
+                      ),
+                    ),
+                    if (!selectionController.animation.isCompleted) _buildControls(),
+                    _selectionBar(context),
+                  ],
                 ),
               ),
               TrackPanel(onTap: controller.open),
@@ -290,11 +323,6 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
     final min = scrollController.position.minScrollExtent;
     final max = scrollController.position.maxScrollExtent;
     scrollController.jumpTo((index * kSongTileHeight(context)).clamp(min, max));
-  }
-
-  /// Jump to song when changing tab to main.
-  void jumpOnTabChange() {
-    jumpToSong();
   }
 
   void _handleTitleTap() {
@@ -608,11 +636,15 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
                             children: <Widget>[
                               Row(
                                 children: [
-                                  Text(
-                                    l10n.upNext,
-                                    style: theme.textTheme.titleLarge!.copyWith(
-                                      fontSize: 24,
-                                      height: 1.2,
+                                  Flexible(
+                                    child: Text(
+                                      l10n.upNext,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleLarge!.copyWith(
+                                        fontSize: 24,
+                                        height: 1.2,
+                                      ),
                                     ),
                                   ),
                                   _crossFade(
@@ -692,24 +724,36 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
         children: [
           Padding(
             padding: EdgeInsets.only(top: appBarHeightWithPadding),
-            child: ValueListenableBuilder<SelectionController?>(
-              valueListenable: ContentControl.instance.selectionNotifier,
-              builder: (context, value, child) {
-                return ContentListView(
-                  contentType: ContentType.song,
-                  list: list,
-                  controller: scrollController,
-                  selectionController: widget.selectionController,
-                  padding: EdgeInsets.only(
-                    top: 4.0,
-                    bottom: value == null ? 0.0 : kSongTileHeight(context) + 4.0,
-                  ),
-                  songTileVariant: QueueControl.instance.state.origin is Album
-                      ? SongTileVariant.number
-                      : SongTileVariant.albumArt,
-                  songTileClickBehavior: SongTileClickBehavior.playPause,
-                  currentTest: (index) => index == currentSongIndex,
-                  alwaysShowScrollbar: true,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const topPadding = 4.0;
+                final contentHeight = topPadding + list.length * kSongTileHeight(context);
+                // Keep the last song completely above the fade at the end of the queue.
+                final fadeHeight = constraints.maxHeight * 0.06;
+                return Stack(
+                  children: [
+                    ContentListView(
+                      contentType: ContentType.song,
+                      list: list,
+                      controller: scrollController,
+                      selectionController: widget.selectionController,
+                      padding: EdgeInsets.only(top: topPadding, bottom: fadeHeight),
+                      songTileVariant: QueueControl.instance.state.origin is Album
+                          ? SongTileVariant.number
+                          : SongTileVariant.albumArt,
+                      songTileClickBehavior: SongTileClickBehavior.playPause,
+                      currentTest: (index) => index == currentSongIndex,
+                      alwaysShowScrollbar: true,
+                    ),
+                    if (contentHeight + fadeHeight > constraints.maxHeight)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: fadeHeight,
+                        child: const _QueueBottomFade(),
+                      ),
+                  ],
                 );
               },
             ),
@@ -721,6 +765,29 @@ class _QueueTabState extends State<_QueueTab> with SelectionHandlerMixin {
             child: appBar,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Fade into the same animated background as the tabs. Only mask the bottom
+/// strip so scrolling does not require a shader over the whole viewport.
+class _QueueBottomFade extends StatelessWidget {
+  const _QueueBottomFade();
+
+  static const _gradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Colors.transparent, Colors.black],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: _gradient.createShader,
+        child: const PlayerInterfaceColorWidget(),
       ),
     );
   }
@@ -746,7 +813,6 @@ class _MainTabState extends State<_MainTab> {
       end: TrackPanel.height(context),
     ).animate(playerRouteController);
     final padding = MediaQuery.paddingOf(context);
-    final textScaleFactor = MediaQuery.textScalerOf(context).scale(1);
     return AnimatedBuilder(
       animation: playerRouteController,
       builder: (context, child) => SafeArea(
@@ -789,31 +855,77 @@ class _MainTabState extends State<_MainTab> {
           ),
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const TrackShowcase(),
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Seekbar(),
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: 40.0 / textScaleFactor,
-                    top: 10.0,
+      child: const TrackShowcase(),
+    );
+  }
+}
+
+/// Keep the seek bar outside the swipe area shared by the tabs.
+class _PlayerControls extends StatelessWidget {
+  const _PlayerControls({required this.controller, required this.onTabSelected});
+
+  final TabController controller;
+  final ValueChanged<int> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = getl10n(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SafeArea(
+          top: false,
+          bottom: false,
+          child: Material(
+            type: MaterialType.transparency,
+            child: SweyerTabBar(
+              controller: controller,
+              isScrollable: false,
+              onTap: onTabSelected,
+              tabs: [
+                for (final tab in _PlayerTab.values)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(switch (tab) {
+                        _PlayerTab.player => Icons.graphic_eq_rounded,
+                        _PlayerTab.queue => Icons.playlist_play_rounded,
+                      }),
+                      const SizedBox(width: 6.0),
+                      Flexible(
+                        child: Text(
+                          switch (tab) {
+                            _PlayerTab.player => l10n.playerTab,
+                            _PlayerTab.queue => l10n.queueTab,
+                          },
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const _PlaybackButtons(),
-                ),
               ],
             ),
-          ],
+          ),
         ),
-      ),
+        PlayerInterfaceColorWidget(
+          color: () => theme.colorScheme.secondary.withValues(alpha: 0.45),
+          child: const SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: 8.0),
+                Seekbar(),
+                SizedBox(height: 8.0),
+                _PlaybackButtons(),
+                SizedBox(height: 20.0),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -848,7 +960,7 @@ class _PlaybackButtons extends StatelessWidget {
             ),
             Container(
               decoration: BoxDecoration(
-                color: theme.colorScheme.secondary,
+                color: Color.lerp(theme.colorScheme.secondary, theme.colorScheme.onSurface, 0.035),
                 borderRadius: BorderRadius.circular(100.0),
               ),
               child: const Material(
@@ -1082,53 +1194,58 @@ class _TrackShowcaseState extends State<TrackShowcase> with TickerProviderStateM
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(
-            left: 60.0,
-            right: 60.0,
-            top: 10.0,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) => AnimatedBuilder(
-              animation: controller,
-              builder: (context, child) {
-                final newArt = ContentArt.playerRoute(
-                  key: ValueKey(currentSong),
-                  size: constraints.maxWidth,
-                  loadAnimationDuration: Duration.zero,
-                  source: ContentArtSource.song(currentSong),
-                );
-                if (art == null ||
-                    controller.status == AnimationStatus.reverse ||
-                    controller.status == AnimationStatus.dismissed ||
-                    useFade) {
-                  art = newArt;
-                  _insertArtOverlay(
-                    ContentArtLoadBuilder(
-                      builder: (onLoad) => ContentArt.playerRoute(
-                        key: ValueKey(currentSong),
-                        size: constraints.maxWidth,
-                        loadAnimationDuration: Duration.zero,
-                        source: ContentArtSource.song(currentSong),
-                        onLoad: onLoad,
-                      ),
-                    ),
-                  );
-                }
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 60.0,
+              right: 60.0,
+              top: 10.0,
+            ),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: LayoutBuilder(
+                builder: (context, constraints) => AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, child) {
+                    final newArt = ContentArt.playerRoute(
+                      key: ValueKey(currentSong),
+                      size: constraints.maxWidth,
+                      loadAnimationDuration: Duration.zero,
+                      source: ContentArtSource.song(currentSong),
+                    );
+                    if (art == null ||
+                        controller.status == AnimationStatus.reverse ||
+                        controller.status == AnimationStatus.dismissed ||
+                        useFade) {
+                      art = newArt;
+                      _insertArtOverlay(
+                        ContentArtLoadBuilder(
+                          builder: (onLoad) => ContentArt.playerRoute(
+                            key: ValueKey(currentSong),
+                            size: constraints.maxWidth,
+                            loadAnimationDuration: Duration.zero,
+                            source: ContentArtSource.song(currentSong),
+                            onLoad: onLoad,
+                          ),
+                        ),
+                      );
+                    }
 
-                return ScaleTransition(
-                  scale: animation,
-                  child: Stack(
-                    children: [
-                      Opacity(
-                        opacity: useFade ? 0.0 : 1.0,
-                        child: newArt,
+                    return ScaleTransition(
+                      scale: animation,
+                      child: Stack(
+                        children: [
+                          Opacity(
+                            opacity: useFade ? 0.0 : 1.0,
+                            child: newArt,
+                          ),
+                          _fade(art!),
+                        ],
                       ),
-                      _fade(art!),
-                    ],
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

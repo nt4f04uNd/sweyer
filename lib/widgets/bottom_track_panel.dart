@@ -78,13 +78,15 @@ class TrackPanel extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                NFMarquee(
-                                  key: ValueKey(PlaybackControl.instance.currentSong.id),
-                                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                                  text: PlaybackControl.instance.currentSong.title,
-                                  fontSize: 16,
-                                  velocity: 26.0,
-                                  blankSpace: 40.0,
+                                Flexible(
+                                  child: NFMarquee(
+                                    key: ValueKey(PlaybackControl.instance.currentSong.id),
+                                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                                    text: PlaybackControl.instance.currentSong.title,
+                                    fontSize: 16,
+                                    velocity: 26.0,
+                                    blankSpace: 40.0,
+                                  ),
                                 ),
                                 Padding(
                                   padding: EdgeInsets.only(bottom: 4.0 / textScaleFactor),

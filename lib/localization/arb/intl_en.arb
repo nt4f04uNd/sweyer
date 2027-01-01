@@ -249,6 +249,8 @@
     },
     "description": "Warning: These characters need to be xml escaped: All quotes and &<>"
   },
+  "playerTab": "Player",
+  "queueTab": "Queue",
   "upNext": "Up next",
   "pressOnceAgainToExit": "Press once again to exit",
   "noMusic": "There's no music on your device :(",

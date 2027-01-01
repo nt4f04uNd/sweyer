@@ -249,6 +249,8 @@
     },
     "description": "Uyarı: Bu karakterlerin xml çıkışlı olması gerekir: Tüm tırnak işaretleri ve &<>"
   },
+  "playerTab": "Oynatıcı",
+  "queueTab": "Sıra",
   "upNext": "Bir sonraki",
   "pressOnceAgainToExit": "Çıkmak için bir kez daha basın.",
   "noMusic": "Cihazınızda müzik yok :(",
