@@ -797,6 +797,26 @@ class ContentControl extends Control {
     await refetchSongsAndPlaylists();
   }
 
+  /// Appends the same selection to each playlist. Only failed destinations should be retried.
+  Future<Set<int>> appendSongsToPlaylists({required List<Song> songs, required List<Playlist> playlists}) async {
+    if (songs.isEmpty || playlists.isEmpty) return {};
+    if (!DeviceInfoControl.instance.supportsModifyPlaylistContents) {
+      return playlists.map((playlist) => playlist.id).toSet();
+    }
+
+    final failed = <int>{};
+    for (final playlist in playlists) {
+      try {
+        await SweyerPlugin.instance.insertSongsInPlaylist(index: playlist.length, songs: songs, playlist: playlist);
+      } on SweyerPluginException catch (error, stack) {
+        failed.add(playlist.id);
+        await reportErrorToFirebase(error, stack, reason: 'in appendSongsToPlaylists');
+      }
+    }
+    await refetchSongsAndPlaylists();
+    return failed;
+  }
+
   /// Moves song in playlist, returned value indicates whether the operation was successful.
   ///
   /// This operation is only supported on Android.
