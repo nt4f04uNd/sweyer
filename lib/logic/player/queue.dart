@@ -924,7 +924,7 @@ class QueueControl extends Control {
         }
       }
     } catch (ex, stack) {
-      await reportErrorToFirebase(ex, stack, reason: 'in rawQueue restoration');
+      await ErrorReporter.instance.recordError(ex, stack, reason: 'in rawQueue restoration');
     }
 
     final List<Song> shuffledSongs = [];
@@ -944,7 +944,7 @@ class QueueControl extends Control {
         }
       }
     } catch (ex, stack) {
-      await reportErrorToFirebase(ex, stack, reason: 'in rawShuffledQueue restoration');
+      await ErrorReporter.instance.recordError(ex, stack, reason: 'in rawShuffledQueue restoration');
     }
 
     final songs = shuffled && shuffledSongs.isNotEmpty ? shuffledSongs : queueSongs;

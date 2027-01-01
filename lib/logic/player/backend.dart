@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 /// [Backend.getArtistInfo] response.
@@ -20,22 +19,24 @@ class GetArtistInfoResponse {
 ///
 /// Backend source code is available at https://github.com/nt4f04uNd/sweyer-backend.
 class Backend {
-  static Backend instance = Backend();
+  static Backend instance = Backend.offline();
 
-  static const _cacheKey = 'backend';
+  Backend.offline() : _artistInfoService = null;
 
-  final _cacheManager = CacheManager(
-    Config(
-      _cacheKey,
-      maxNrOfCacheObjects: 500,
-      fileService: _ArtistInfoFileService(),
-    ),
-  );
+  Backend({required Future<Map?> Function(String name) fetchArtistInfo})
+    : _artistInfoService = _ArtistInfoFileService(fetchArtistInfo);
+
+  final _ArtistInfoFileService? _artistInfoService;
+
+  // Open the cache only on the first online lookup. Offline builds never read cached URLs.
+  late final _cacheManager = _artistInfoService == null
+      ? null
+      : CacheManager(Config('backend', maxNrOfCacheObjects: 500, fileService: _artistInfoService));
 
   /// Calls to the backend to find the info about artist.
   Future<GetArtistInfoResponse> getArtistInfo(String name) async {
-    final file = await _cacheManager.getSingleFile(name);
-    if (!file.existsSync()) {
+    final file = await _cacheManager?.getSingleFile(name);
+    if (file == null || !file.existsSync()) {
       return GetArtistInfoResponse(imageUrl: null);
     }
     return GetArtistInfoResponse.fromMap(jsonDecode(await file.readAsString()));
@@ -43,21 +44,13 @@ class Backend {
 }
 
 class _ArtistInfoFileService extends FileService {
+  _ArtistInfoFileService(this._fetchArtistInfo);
+
+  final Future<Map?> Function(String name) _fetchArtistInfo;
+
   @override
   Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) async {
-    final function = FirebaseFunctions.instance.httpsCallable('getArtistInfoV2');
-    try {
-      final result = await function.call({
-        'name': url,
-      });
-      return _ArtistInfoServiceResponse(result.data);
-    } on FirebaseFunctionsException catch (ex) {
-      if (ex.code == 'unknown') {
-        return _ArtistInfoServiceResponse(null);
-      } else {
-        rethrow;
-      }
-    }
+    return _ArtistInfoServiceResponse(await _fetchArtistInfo(url));
   }
 }
 

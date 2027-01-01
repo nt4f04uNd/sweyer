@@ -437,7 +437,7 @@ class _SongBytesArtSourceLoader extends _ArtSourceLoader {
       } on SweyerPluginIoException {
         // Ignore non-existing art and by canceled loads.
       } on SweyerPluginException catch (ex, stack) {
-        await reportErrorToFirebase(ex, stack, reason: 'in _SongBytesArtSourceLoader.load');
+        await ErrorReporter.instance.recordError(ex, stack, reason: 'in _SongBytesArtSourceLoader.load');
       } finally {
         setLoading(_SourceLoading.loaded);
       }
@@ -598,7 +598,7 @@ class _ArtistGeniusArtSourceLoader extends _ArtSourceLoader {
         final info = await artist.fetchInfo();
         _url = info.imageUrl;
       } catch (ex, stack) {
-        await reportErrorToFirebase(ex, stack, reason: 'in _ArtistGeniusArtSourceLoader.load');
+        await ErrorReporter.instance.recordError(ex, stack, reason: 'in _ArtistGeniusArtSourceLoader.load');
       } finally {
         setLoading(_SourceLoading.loaded);
       }
@@ -619,7 +619,7 @@ class _ArtistGeniusArtSourceLoader extends _ArtSourceLoader {
       height: size,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stacktrace) {
-        reportErrorToFirebase(error, stacktrace, reason: 'in _ArtistGeniusArtSourceLoader.getImage');
+        ErrorReporter.instance.recordError(error, stacktrace, reason: 'in _ArtistGeniusArtSourceLoader.getImage');
         return state._buildDefault();
       },
       frameBuilder: state.frameBuilder,

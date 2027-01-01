@@ -110,9 +110,7 @@ void main() {
           albumWith(id: 19, lastYear: 2000, firstYear: 3000),
         ),
       ];
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.albumsFactory = () => validAlbums.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -123,7 +121,7 @@ void main() {
           validAlbums.map((element) => element.$2.toMap()),
           reason: "Should be able to correctly parse all valid albums",
         );
-        expect(crashlyticsObserver.nonFatalErrorCount, 0, reason: "Should not reject any valid albums");
+        expect(TestErrorReporter.instance.nonFatalErrorCount, 0, reason: "Should not reject any valid albums");
       });
     });
 
@@ -139,9 +137,7 @@ void main() {
           artistWith(id: 5, numberOfAlbums: 1, numberOfTracks: 0),
         ),
       ];
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.artistsFactory = () => validArtists.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -152,7 +148,7 @@ void main() {
           validArtists.map((element) => element.$2.toMap()),
           reason: "Should be able to correctly parse all valid artists",
         );
-        expect(crashlyticsObserver.nonFatalErrorCount, 0, reason: "Should not reject any valid artists");
+        expect(TestErrorReporter.instance.nonFatalErrorCount, 0, reason: "Should not reject any valid artists");
       });
     });
 
@@ -181,9 +177,7 @@ void main() {
           playlistWith(id: 13, songIds: [-1]),
         ),
       ];
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.playlistsFactory = () => validPlaylists.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -198,7 +192,7 @@ void main() {
               ),
           reason: "Should be able to correctly parse all valid playlists",
         );
-        expect(crashlyticsObserver.nonFatalErrorCount, 0, reason: "Should not reject any playlists");
+        expect(TestErrorReporter.instance.nonFatalErrorCount, 0, reason: "Should not reject any playlists");
       });
     });
 
@@ -247,9 +241,7 @@ void main() {
           songWith(id: 32, isFavoriteInMediaStore: false),
         ),
       ];
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.songsFactory = () => validSongs.map((element) => element.$1).toList();
       });
       await tester.runAppTestWithoutUi(() {
@@ -260,7 +252,7 @@ void main() {
           validSongs.map((element) => element.$2.toMap()),
           reason: "Should be able to correctly parse all valid songs",
         );
-        expect(crashlyticsObserver.nonFatalErrorCount, 0, reason: "Should not reject any valid songs");
+        expect(TestErrorReporter.instance.nonFatalErrorCount, 0, reason: "Should not reject any valid songs");
       });
     });
   });
@@ -273,9 +265,7 @@ void main() {
         ...validAlbum.createVariantsWithMissingNonNullableElements(propertiesThatCanBeMissing),
         ...validAlbum.createVariantsWhereElementsHaveInvalidTypes(propertiesThatCanBeMissing),
       ].assignUniqueIds(startId: 0);
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.albumsFactory = () => invalidAlbums;
       });
       await tester.runAppTestWithoutUi(() {
@@ -287,7 +277,7 @@ void main() {
           reason: "Should not accept any invalid albums",
         );
         expect(
-          crashlyticsObserver.nonFatalErrorCount,
+          TestErrorReporter.instance.nonFatalErrorCount,
           invalidAlbums.length,
           reason: "Should reject invalid albums and report non-fatal errors",
         );
@@ -301,9 +291,7 @@ void main() {
         ...validArtist.createVariantsWithMissingNonNullableElements(propertiesThatCanBeMissing),
         ...validArtist.createVariantsWhereElementsHaveInvalidTypes(propertiesThatCanBeMissing),
       ].assignUniqueIds(startId: 0);
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.artistsFactory = () => invalidArtists;
       });
       await tester.runAppTestWithoutUi(() {
@@ -315,7 +303,7 @@ void main() {
           reason: "Should not accept any invalid artists",
         );
         expect(
-          crashlyticsObserver.nonFatalErrorCount,
+          TestErrorReporter.instance.nonFatalErrorCount,
           invalidArtists.length,
           reason: "Should reject invalid artists and report non-fatal errors",
         );
@@ -331,9 +319,7 @@ void main() {
             .createVariantsWhereElementsHaveInvalidTypes(propertiesThatCanBeMissing)
             .whereNot((map) => map['songIds'] == []),
       ].assignUniqueIds(startId: 0);
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.playlistsFactory = () => invalidPlaylists;
       });
       await tester.runAppTestWithoutUi(() {
@@ -345,7 +331,7 @@ void main() {
           reason: "Should not accept any invalid playlists",
         );
         expect(
-          crashlyticsObserver.nonFatalErrorCount,
+          TestErrorReporter.instance.nonFatalErrorCount,
           invalidPlaylists.length,
           reason: "Should reject invalid playlists and report non-fatal errors",
         );
@@ -369,9 +355,7 @@ void main() {
         ...validSong.createVariantsWithMissingNonNullableElements(propertiesThatCanBeMissing),
         ...validSong.createVariantsWhereElementsHaveInvalidTypes(propertiesThatCanBeMissing),
       ].assignUniqueIds(startId: 0);
-      late CrashlyticsObserver crashlyticsObserver;
       registerAppSetup(() {
-        crashlyticsObserver = CrashlyticsObserver();
         FakeSweyerPluginPlatform.instance.songsFactory = () => invalidSongs;
       });
       await tester.runAppTestWithoutUi(() {
@@ -384,7 +368,7 @@ void main() {
           reason: "Should not accept any invalid songs",
         );
         expect(
-          crashlyticsObserver.nonFatalErrorCount,
+          TestErrorReporter.instance.nonFatalErrorCount,
           invalidSongs.length,
           reason: "Should reject invalid songs and report non-fatal errors",
         );

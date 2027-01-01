@@ -85,7 +85,7 @@ class Artist extends SongOrigin implements PlatformArtist {
         numberOfTracks: map['numberOfTracks'] as int,
       );
     } on TypeError catch (error, stack) {
-      reportErrorToFirebase(error, stack, reason: 'trying to parse an artist');
+      ErrorReporter.instance.recordError(error, stack, reason: 'trying to parse an artist');
       return null;
     }
   }

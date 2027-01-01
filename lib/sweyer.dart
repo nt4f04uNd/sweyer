@@ -9,6 +9,6 @@ export 'package:sweyer/logic/logic.dart';
 export 'package:sweyer/routes/routes.dart';
 export 'package:sweyer/utils/utils.dart';
 export 'package:sweyer/widgets/widgets.dart';
-export 'package:sweyer/main.dart';
+export 'package:sweyer/app.dart';
 
 export 'package:nt4f04unds_widgets/nt4f04unds_widgets.dart';

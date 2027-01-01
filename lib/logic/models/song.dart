@@ -159,7 +159,7 @@ class Song extends Content implements PlatformSong {
         isFavoriteInMediaStore: map['isFavoriteInMediaStore'] as bool? ?? false,
       );
     } on TypeError catch (error, stack) {
-      reportErrorToFirebase(error, stack, reason: 'trying to parse a song');
+      ErrorReporter.instance.recordError(error, stack, reason: 'trying to parse a song');
       return null;
     }
   }
