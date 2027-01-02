@@ -282,6 +282,27 @@ void main() {
     });
   });
 
+  testWidgets('Playing all playlists replaces a previously shuffled playlist', (tester) async {
+    final first = playlistWith(id: 0, songIds: [0]);
+    final second = playlistWith(id: 1, songIds: [1, 2]);
+    registerAppSetup(() {
+      FakeSweyerPluginPlatform.instance.songs = List.generate(3, (id) => songWith(id: id));
+      FakeSweyerPluginPlatform.instance.playlists = [first, second];
+    });
+    await tester.runAppTest(() async {
+      final control = QueueControl.instance;
+      control.setOriginQueue(origin: first, songs: first.songs, shuffled: true);
+      await tester.tap(find.byIcon(ContentType.playlist.icon));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => tester.tap(find.byIcon(Icons.play_arrow_rounded)));
+
+      expect(control.state.type, QueueType.allPlaylists);
+      expect(control.state.shuffled, isFalse);
+      expect(control.state.modified, isFalse);
+      expect(control.state.current.songs.map((song) => song.id), [0, 1, 2]);
+    });
+  });
+
   testWidgets('playlist favourite filter button works', (WidgetTester tester) async {
     final notFavoritePlaylist1Song1 = songWith(id: 0);
     final notFavoritePlaylist1Song2 = songWith(id: 1);

@@ -140,6 +140,21 @@ class Queue implements _QueueOperations<Song> {
     return byId.getIndex(song.id);
   }
 
+  // A standalone song and a playlist entry can share an ID. A null origin identifies the standalone song.
+  int _indexOfEntry(Song song) {
+    return songs.indexWhere((entry) => entry.id == song.id && entry.origin == song.origin);
+  }
+
+  int _indexOfPlayingSong(Song song) {
+    final index = _indexOfEntry(song);
+    if (index != -1) {
+      return index;
+    }
+    // The audio service may keep a song from the previous queue or supply one without an origin.
+    // Only use its ID if it identifies a single entry in this queue.
+    return songs.indexed.where((entry) => entry.$2.id == song.id).singleOrNull?.$1 ?? -1;
+  }
+
   @override
   Song? getNext(Song song) {
     return byId.getNext(song.id);
@@ -274,6 +289,18 @@ class QueuesState {
 
   Queue get _queue => _pool[PoolQueueType.queue]!;
   Queue get _shuffledQueue => _pool[PoolQueueType.shuffled]!;
+
+  /// Removes the selected entry from the active queue and, when shuffled, the original queue.
+  Song _removeAt(int index) {
+    final song = current.removeAt(index);
+    if (shuffled) {
+      final originalIndex = _queue._indexOfEntry(song);
+      if (originalIndex != -1) {
+        _queue.removeAt(originalIndex);
+      }
+    }
+    return song;
+  }
 
   /// Current queue for [QueueType.origin].
   /// If [type] is not [QueueType.origin], will return `null`.
@@ -579,86 +606,68 @@ class QueueControl extends Control {
     setQueue(type: contains ? null : QueueType.arbitrary);
   }
 
-  /// Removes the [song] from the queue.
+  /// Removes [song] from the original and shuffled queues, preserving shuffle mode.
   ///
-  /// If this was the last item in current queue, will:
-  /// * fall back to the first song in [QueueType.all]
-  /// * fall back to [QueueType.all]
-  /// * stop the playback
+  /// Returns false if the song isn't queued. Removing the last song calls [resetQueueAsFallback].
   bool removeFromQueue(Song song) {
-    final queues = state;
-    final bool removed;
-    if (queues.current.length == 1) {
-      removed = queues.current.remove(song);
-      if (removed) {
-        resetQueueAsFallback();
-      }
-    } else {
-      final current = song == PlaybackControl.instance.currentSong;
-      Song? nextSong;
-      if (current) {
-        nextSong = state.current.getNext(song);
-      }
-      removed = queues.current.remove(song);
-      if (removed && current) {
-        PlayerManager.instance.pause();
-        PlayerManager.instance.setSong(nextSong);
-      }
-      setQueue(modified: true);
+    final index = state.current._indexOfEntry(song);
+    if (index == -1) {
+      return false;
     }
-    return removed;
+    removeFromQueueAt(index);
+    return true;
   }
 
-  /// Removes a song at given [index] from the queue.
+  /// Removes the song at [index] in the current queue, preserving shuffle mode.
   ///
-  /// If this was the last item in current queue, will:
-  /// * fall back to the first song in [QueueType.all]
-  /// * fall back to [QueueType.all]
-  /// * stop the playback
+  /// Removing the last song calls [resetQueueAsFallback].
   Song? removeFromQueueAt(int index) {
-    final queues = state;
-    final Song? song;
-    if (queues.current.length == 1) {
-      song = queues.current.removeAt(0);
+    final current = state.current;
+    RangeError.checkValidIndex(index, current.songs);
+    if (current.length == 1) {
+      final song = current.songs.first;
       resetQueueAsFallback();
-    } else {
-      if (index == PlaybackControl.instance.currentSongIndex) {
-        PlayerManager.instance.pause();
-        PlayerManager.instance.setSong(state.current.getNextAt(index));
-      }
-      song = queues.current.removeAt(index);
-      setQueue(modified: true);
+      return song;
     }
+    if (index == current._indexOfPlayingSong(PlaybackControl.instance.currentSong)) {
+      PlayerManager.instance.pause();
+      PlayerManager.instance.setSong(current.getNextAt(index));
+    }
+    final song = state._removeAt(index);
+    _commitChanges(modified: true);
     return song;
   }
 
-  /// Removes all items at given [indexes] from the queue.
+  /// Removes the songs at [indexes] in the current queue, preserving shuffle mode.
   ///
-  /// If the [indexes] list has length bigger than or equal to current queue
-  /// length, will:
-  /// * fall back to the first song in [QueueType.all]
-  /// * fall back to [QueueType.all]
-  /// * stop the playback
+  /// Removing all songs calls [resetQueueAsFallback].
   ///
   /// TODO: add return value ?
   void removeAllFromQueueAt(List<int> indexes) {
-    final queues = state;
-    if (indexes.length >= queues.current.length) {
+    if (indexes.isEmpty) {
+      return;
+    }
+    final current = state.current;
+    final sortedIndexes = indexes.toSet().toList()..sort();
+    // Validate the entire selection before mutating either queue.
+    RangeError.checkValidIndex(sortedIndexes.first, current.songs);
+    RangeError.checkValidIndex(sortedIndexes.last, current.songs);
+    if (sortedIndexes.length == current.length) {
       resetQueueAsFallback();
     } else {
-      final containsCurrent = indexes.contains(PlaybackControl.instance.currentSongIndex);
+      final containsCurrent = sortedIndexes.contains(current._indexOfPlayingSong(PlaybackControl.instance.currentSong));
       if (containsCurrent) {
         PlayerManager.instance.pause();
       }
-      for (int i = indexes.length - 1; i >= 0; i--) {
-        queues.current.removeAt(indexes[i]);
+      for (final index in sortedIndexes.reversed) {
+        state._removeAt(index);
       }
       if (containsCurrent) {
         /// TODO: add to [Queue] something like relative indexing, that allows negative indexes
         /// and improve this
         PlayerManager.instance.setSong(state.current.songs[0]);
       }
-      setQueue(modified: true);
+      _commitChanges(modified: true);
     }
   }
 
@@ -787,9 +796,6 @@ class QueueControl extends Control {
     );
 
     type ??= queues._type;
-    if (type == QueueType.arbitrary) {
-      modified = false;
-    }
 
     if (type == QueueType.origin) {
       if (origin != null) {
@@ -823,9 +829,6 @@ class QueueControl extends Control {
     queues._type = type;
     repository.queueType.set(type);
 
-    queues._modified = modified;
-    repository.queueModified.set(modified);
-
     if (shuffled) {
       queues._shuffledQueue.setSongs(
         songs != null ? copySongs(songs) : Queue.shuffleSongs(shuffleFrom ?? queues.current.songs),
@@ -845,11 +848,23 @@ class QueueControl extends Control {
     queues._shuffled = shuffled;
     repository.queueShuffled.set(shuffled);
 
+    _commitChanges(modified: modified, save: save, emitChangeEvent: emitChangeEvent);
+  }
+
+  /// Persists an edit without rebuilding either queue or changing shuffle mode.
+  void _commitChanges({required bool modified, bool save = true, bool emitChangeEvent = true}) {
+    state._modified = state.type != QueueType.arbitrary && modified;
+    repository.queueModified.set(state.modified);
+
     if (save) {
       repository.saveCurrentQueue();
     }
 
-    if (state.idMap.isNotEmpty && !modified && !shuffled && type != QueueType.origin && type != QueueType.arbitrary) {
+    if (state.idMap.isNotEmpty &&
+        !state.modified &&
+        !state.shuffled &&
+        state.type != QueueType.origin &&
+        state.type != QueueType.arbitrary) {
       state.idMap.clear();
       state.idMapDirty = false;
       repository.saveIdMap();

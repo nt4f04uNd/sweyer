@@ -24,6 +24,43 @@ void main() {
     });
   });
 
+  testWidgets('Removing the current song after an external queue update pauses and selects the next song', (
+    tester,
+  ) async {
+    final songs = List.generate(3, (id) => songWith(id: id));
+    registerAppSetup(() => FakeSweyerPluginPlatform.instance.songs = songs);
+
+    await tester.runAppTestWithoutUi(() async {
+      final playlist = playlistWith(songIds: [1, 2]);
+      final entries = playlist.songs;
+      QueueControl.instance.setOriginQueue(origin: playlist, songs: entries);
+      final player = PlayerManager.instance;
+      await tester.runAsync(() => player.setSong(entries.first));
+      unawaited(player.play());
+      await tester.runAsync(tester.idle);
+      final handler = PlayerManager.handler!;
+      await handler.updateQueue(songs.map((song) => song.toMediaItem()).toList());
+      expect(player.playing, isTrue);
+
+      await tester.runAsync(() => handler.removeQueueItemAt(1));
+      expect(player.playing, isFalse);
+      expect(PlaybackControl.instance.currentSong, songs[2]);
+    });
+  });
+
+  testWidgets('An external removal can identify a playlist song by its media ID', (tester) async {
+    final songs = [songWith(id: 0), songWith(id: 1)];
+    registerAppSetup(() => FakeSweyerPluginPlatform.instance.songs = songs);
+    await tester.runAppTestWithoutUi(() async {
+      final playlist = playlistWith(songIds: [0, 1]);
+      final control = QueueControl.instance;
+      control.setOriginQueue(origin: playlist, songs: playlist.songs);
+
+      await PlayerManager.handler!.removeQueueItem(songs[1].toMediaItem());
+      expect(control.state.current.songs, [songs[0]]);
+    });
+  });
+
   group('Player notification', () {
     testWidgets('Is updated when playing', (tester) async {
       await tester.runAppTestWithoutUi(() async {
