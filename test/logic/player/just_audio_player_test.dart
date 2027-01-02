@@ -7,11 +7,11 @@ import 'package:sweyer/logic/player/sweyer_player.dart';
 import '../../fakes/fake_just_audio.dart';
 
 void main() {
-  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  TestWidgetsFlutterBinding.ensureInitialized();
   late JustAudioPlayer player;
 
   setUp(() {
-    JustAudioPlatform.instance = MockJustAudio(binding);
+    JustAudioPlatform.instance = MockJustAudio();
     player = JustAudioPlayer();
   });
 

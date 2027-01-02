@@ -258,8 +258,7 @@ class ContentControl extends Control {
       } catch (error, stack) {
         _failedToInitialize = true;
         await reportFatalErrorToFirebase(error, stack, reason: 'initializing ContentControl');
-        // Awaiting here can cause the error_screen test to randomly stall out
-        unawaited(dispose());
+        await dispose();
       }
       _initializeCompleter = null;
     }
